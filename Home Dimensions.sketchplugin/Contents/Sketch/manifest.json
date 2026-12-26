@@ -1,0 +1,203 @@
+{
+  "name": "Home Dimensions",
+  "identifier": "com.homedimensions.sketch",
+  "version": "1.0.0",
+  "description": "Architectural dimensions for floor plans: lengths, gaps, chains and room areas.",
+  "author": "Home Dimensions",
+  "compatibleVersion": "2025.1",
+  "bundleVersion": 1,
+  "disableCocoaScriptPreprocessor": true,
+  "scope": "application",
+  "icon": "icon.png",
+  "commands": [
+    {
+      "identifier": "window",
+      "name": "Open Home Dimensions",
+      "script": "plugin.js",
+      "handler": "onCommand",
+      "shortcut": "ctrl shift d"
+    },
+    {
+      "identifier": "width",
+      "name": "Width",
+      "script": "plugin.js",
+      "handler": "onCommand",
+      "shortcut": "ctrl shift w"
+    },
+    {
+      "identifier": "height",
+      "name": "Height",
+      "script": "plugin.js",
+      "handler": "onCommand",
+      "shortcut": "ctrl shift h"
+    },
+    {
+      "identifier": "both",
+      "name": "Width and Height",
+      "script": "plugin.js",
+      "handler": "onCommand",
+      "shortcut": "ctrl shift b"
+    },
+    {
+      "identifier": "length",
+      "name": "Length of Line",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "convert",
+      "name": "Turn Lines into Dimensions",
+      "script": "plugin.js",
+      "handler": "onCommand",
+      "shortcut": "ctrl shift l"
+    },
+    {
+      "identifier": "gap",
+      "name": "Gap Between 2 Layers",
+      "script": "plugin.js",
+      "handler": "onCommand",
+      "shortcut": "ctrl shift g"
+    },
+    {
+      "identifier": "chain",
+      "name": "Chain Along a Wall",
+      "script": "plugin.js",
+      "handler": "onCommand",
+      "shortcut": "ctrl shift c"
+    },
+    {
+      "identifier": "area",
+      "name": "Room Area",
+      "script": "plugin.js",
+      "handler": "onCommand",
+      "shortcut": "ctrl shift a"
+    },
+    {
+      "identifier": "calibrate",
+      "name": "Calibrate Scale from Line…",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "label",
+      "name": "Set Manual Label…",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "update-selected",
+      "name": "Update Selected",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "update-all",
+      "name": "Update All",
+      "script": "plugin.js",
+      "handler": "onCommand",
+      "shortcut": "ctrl shift u"
+    },
+    {
+      "identifier": "select-all",
+      "name": "Select All on This Page",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "show-all",
+      "name": "Show All",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "hide-all",
+      "name": "Hide All",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "lock-all",
+      "name": "Lock All",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "unlock-all",
+      "name": "Unlock All",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "reset-selected",
+      "name": "Reset Position of Selected",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "remove-selected",
+      "name": "Remove Selected",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "remove-all",
+      "name": "Remove All",
+      "script": "plugin.js",
+      "handler": "onCommand"
+    },
+    {
+      "identifier": "self-test",
+      "name": "Run Self-Test",
+      "script": "plugin.js",
+      "handler": "onSelfTest"
+    },
+    {
+      "identifier": "selection-changed",
+      "name": "Selection Changed",
+      "script": "plugin.js",
+      "handlers": {
+        "actions": {
+          "SelectionChanged.finish": "onSelection"
+        }
+      }
+    }
+  ],
+  "menu": {
+    "title": "Home Dimensions",
+    "items": [
+      "window",
+      "-",
+      "width",
+      "height",
+      "both",
+      "length",
+      "convert",
+      "gap",
+      "chain",
+      "area",
+      "-",
+      "calibrate",
+      "label",
+      "-",
+      "update-selected",
+      "update-all",
+      "select-all",
+      {
+        "title": "Show, Hide and Lock",
+        "items": [
+          "show-all",
+          "hide-all",
+          "-",
+          "lock-all",
+          "unlock-all"
+        ]
+      },
+      "reset-selected",
+      "-",
+      "remove-selected",
+      "remove-all",
+      "-",
+      "self-test"
+    ]
+  }
+}

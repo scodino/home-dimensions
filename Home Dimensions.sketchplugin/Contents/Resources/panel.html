@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home Dimensions</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f6f6; --card: #fff; --ink: #1d1d1f; --soft: #66666b; --line: #d9d9dc; --accent: #b4481e; --accent-ink: #fff; --bad: #b3261e; --good: #22663a; --paper: #fbfaf7; }
+@media (prefers-color-scheme: dark) { :root { --bg: #29292b; --card: #363638; --ink: #f2f2f4; --soft: #a9a9ae; --line: #4b4b4f; --accent: #e0733f; --accent-ink: #1b1008; --bad: #ff9a90; --good: #8bd6a3; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 12px/1.4 -apple-system, "SF Pro Text", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; -webkit-user-select: none; cursor: default; }
+#preview { background: var(--paper); border-bottom: 1px solid var(--line); height: 158px; flex: none; padding: 8px; }
+#preview svg { width: 100%; height: 100%; display: block; }
+nav { display: flex; flex: none; border-bottom: 1px solid var(--line); background: var(--card); }
+nav button { flex: 1; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 9px 0 7px; font-weight: 500; color: var(--soft); }
+nav button[aria-selected=true] { color: var(--ink); border-color: var(--accent); }
+main { flex: 1; overflow-y: auto; padding: 12px 14px 20px; }
+section[hidden] { display: none; }
+#sel { flex: none; padding: 7px 14px; color: var(--soft); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#msg { flex: none; min-height: 34px; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--card); color: var(--good); -webkit-user-select: text; }
+#msg.bad { color: var(--bad); font-weight: 500; }
+h2 { font-size: 12px; font-weight: 600; margin: 18px 0 7px; }
+h2:first-child { margin-top: 0; }
+p { margin: 5px 0 8px; color: var(--soft); }
+button, select, input { font: inherit; color: inherit; }
+button { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; min-height: 28px; }
+button:active { filter: brightness(.92); }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .45; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type=text], select { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; min-height: 28px; width: 100%; min-width: 0; -webkit-user-select: text; }
+select { -webkit-appearance: none; appearance: none; padding-right: 18px; background-image: linear-gradient(45deg, transparent 50%, var(--soft) 50%), linear-gradient(135deg, var(--soft) 50%, transparent 50%); background-position: calc(100% - 11px) 12px, calc(100% - 7px) 12px; background-size: 4px 4px; background-repeat: no-repeat; }
+input.wrong { border-color: var(--bad); }
+input[type=color] { width: 32px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); flex: none; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.wide { grid-column: 1 / -1; }
+.f { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.f > span { color: var(--soft); font-size: 11px; }
+.row { display: flex; gap: 7px; align-items: center; }
+.row > * { min-width: 0; }
+.row > input[type=text], .row > select { flex: 1; }
+.check { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.check input { margin: 0; accent-color: var(--accent); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--card); }
+.seg button { flex: 1; border: 0; border-radius: 0; border-left: 1px solid var(--line); background: none; padding: 4px 3px; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.bar { position: sticky; bottom: -20px; margin: 16px -14px -20px; padding: 10px 14px; background: var(--bg); border-top: 1px solid var(--line); }
+ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--card); max-height: 210px; overflow-y: auto; }
+li { border-top: 1px solid var(--line); }
+li:first-child { border-top: 0; }
+li button { width: 100%; text-align: left; border: 0; background: none; border-radius: 0; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+li .empty { padding: 9px; color: var(--soft); }
+.tag { font-size: 10.5px; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; color: var(--soft); }
+.tag.warn { color: var(--bad); font-weight: 600; }
+#manual { border-left: 3px solid var(--bad); padding: 3px 0 3px 8px; color: var(--bad); margin: 6px 0; }
+#manual[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div id="preview" role="img" aria-label="Preview of the dimension style"></div>
+<nav role="tablist">
+  <button role="tab" data-tab="measure" aria-selected="true">Measure</button>
+  <button role="tab" data-tab="style">Style</button>
+  <button role="tab" data-tab="units">Units</button>
+  <button role="tab" data-tab="manage">Manage</button>
+</nav>
+<div id="sel">Loading…</div>
+<main>
+<section id="measure">
+  <h2>Selected layers</h2>
+  <div class="grid g3">
+    <button class="main" data-act="measure" data-p='{"what":"width"}'>Width</button>
+    <button class="main" data-act="measure" data-p='{"what":"height"}'>Height</button>
+    <button class="main" data-act="measure" data-p='{"what":"both"}'>Both</button>
+  </div>
+  <div class="grid" style="margin-top:7px">
+    <label class="f"><span>Side</span><select data-s="place.side"><option value="auto">Automatic</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label>
+    <label class="f"><span>Distance (pt)</span><input type="text" data-s="place.distance"></label>
+    <label class="f wide"><span>Rotated layers</span><select data-s="place.rotated"><option value="true">Measure the true length, along the layer</option><option value="box">Measure the outer box, straight up and across</option></select></label>
+  </div>
+  <h2>Any two points, any angle</h2>
+  <p>Press <b>L</b> in Sketch and draw a line between the two points. Sketch snaps to corners, edges and midpoints. Hold Shift to lock the angle.</p>
+  <label class="check"><input type="checkbox" id="lineMode"> Turn every new line into a dimension</label>
+  <label class="check"><input type="checkbox" id="beside"> Place it beside the line, not on it</label>
+  <div class="grid"><button id="convert">Convert selected lines</button><button data-act="length">Measure line, keep it</button></div>
+  <h2>Gap, chain and area</h2>
+  <div class="grid">
+    <button data-act="gap">Gap between 2 layers</button>
+    <button data-act="area">Room area</button>
+    <button id="chain">Chain along a wall</button>
+    <select id="chainAxis" aria-label="Chain direction"><option value="auto">Direction: automatic</option><option value="h">Direction: across</option><option value="v">Direction: down</option></select>
+  </div>
+  <p>For a chain, select all walls, doors and windows along one side. The total is added for you.</p>
+</section>
+
+<section id="style" hidden>
+  <h2>Preset</h2>
+  <div class="row"><select id="preset" aria-label="Preset"></select><button id="pApply">Load</button></div>
+  <div class="row" style="margin-top:7px"><input type="text" id="pName" placeholder="Preset name" aria-label="Preset name" maxlength="60"><button id="pSave">Save</button><button id="pRename">Rename</button><button id="pDelete" class="danger">Delete</button></div>
+  <h2>Text</h2>
+  <div class="grid">
+    <label class="f wide"><span>Font</span><input type="text" data-s="text.font" list="fonts"><datalist id="fonts"></datalist></label>
+    <label class="f"><span>Weight</span><select data-s="text.weight" data-n><option value="2">Thin</option><option value="3">Light</option><option value="5">Regular</option><option value="6">Medium</option><option value="8">Semibold</option><option value="9">Bold</option><option value="11">Black</option></select></label>
+    <label class="f"><span>Size (pt)</span><input type="text" data-s="text.size"></label>
+    <div class="f"><span>Color</span><div class="row"><input type="color" data-c="text.color" aria-label="Pick text color"><input type="text" data-s="text.color" aria-label="Text color"></div></div>
+    <label class="f"><span>Position</span><select data-s="text.position"><option value="above">Above the line</option><option value="center">Centered in the line</option><option value="below">Below the line</option></select></label>
+    <label class="check"><input type="checkbox" data-s="text.bgOn"> Background</label>
+    <div class="row"><input type="color" data-c="text.bgColor" aria-label="Pick background color"><input type="text" data-s="text.bgColor" aria-label="Background color"></div>
+    <label class="f"><span>Text before</span><input type="text" data-s="text.prefix"></label>
+    <label class="f"><span>Text after</span><input type="text" data-s="text.suffix"></label>
+  </div>
+  <h2>Line</h2>
+  <div class="grid">
+    <div class="f"><span>Color</span><div class="row"><input type="color" data-c="line.color" aria-label="Pick line color"><input type="text" data-s="line.color" aria-label="Line color"></div></div>
+    <label class="f"><span>Opacity (%)</span><input type="text" data-s="line.opacity"></label>
+    <label class="f"><span>Thickness (pt)</span><input type="text" data-s="line.thickness"></label>
+    <span></span>
+    <label class="check"><input type="checkbox" data-s="line.dashed"> Dashed</label>
+    <label class="f"><span>Dash length (pt)</span><input type="text" data-s="line.dash"></label>
+  </div>
+  <h2>Ends and ticks</h2>
+  <div class="grid">
+    <label class="f"><span>Ends</span><select data-s="ends.type"><option value="arrow">Arrow</option><option value="slash">Slash</option><option value="dot">Dot</option><option value="none">None</option></select></label>
+    <label class="f"><span>End size (pt)</span><input type="text" data-s="ends.size"></label>
+    <label class="check"><input type="checkbox" data-s="ticks.on"> End ticks</label>
+    <label class="f"><span>Tick length (pt)</span><input type="text" data-s="ticks.length"></label>
+  </div>
+  <h2>Extension lines</h2>
+  <div class="grid">
+    <label class="check"><input type="checkbox" data-s="ext.on"> Show extension lines</label>
+    <label class="f"><span>Length (0 = reach the wall)</span><input type="text" data-s="ext.length"></label>
+    <label class="f"><span>Gap from the wall (pt)</span><input type="text" data-s="ext.gap"></label>
+    <label class="f"><span>Past the line (pt)</span><input type="text" data-s="ext.over"></label>
+  </div>
+  <h2>Placement</h2>
+  <div class="grid">
+    <label class="f"><span>Side</span><select data-s="place.side"><option value="auto">Automatic</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label>
+    <label class="f"><span>Distance (pt)</span><input type="text" data-s="place.distance"></label>
+    <label class="f wide"><span>Space between dimensions (pt)</span><input type="text" data-s="place.spacing"></label>
+  </div>
+  <div class="bar">
+    <div class="seg" id="to"><button data-v="new" aria-pressed="true">New ones only</button><button data-v="selected" aria-pressed="false">Selected</button><button data-v="all" aria-pressed="false">All + new</button></div>
+    <div class="grid" style="margin-top:7px"><button id="sRevert">Undo edits</button><button id="sApply" class="main">Apply style</button></div>
+  </div>
+</section>
+
+<section id="units" hidden>
+  <h2>Scale of this document</h2>
+  <div class="row"><span style="white-space:nowrap">1 point =</span><input type="text" data-u="scale.value" aria-label="Scale value"><select data-u="scale.unit" aria-label="Scale unit"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
+  <h2>Calibrate from a known length</h2>
+  <p>Draw a line over a wall you know. Select it and type its real length.</p>
+  <div class="row"><input type="text" id="calText" placeholder="251, 2.51 m or 8' 2 3/4&quot;" aria-label="Real length"><button id="cal">Set scale</button></div>
+  <h2>Labels</h2>
+  <div class="grid">
+    <label class="f"><span>Show in</span><select data-u="units.unit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option><option value="ft">ft</option><option value="ftin">feet and inches</option></select></label>
+    <label class="f"><span>Decimals</span><select data-u="units.decimals" data-n><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label class="f"><span>Round to nearest (0 = off)</span><input type="text" data-u="units.roundTo"></label>
+    <label class="f"><span>Rounding</span><select data-u="units.roundMode"><option value="nearest">Nearest</option><option value="up">Always up</option><option value="down">Always down</option></select></label>
+    <label class="f"><span>Decimal sign</span><select data-u="units.separator"><option value=".">Point (2.51)</option><option value=",">Comma (2,51)</option></select></label>
+    <label class="f"><span>Inch fractions</span><select data-u="units.fraction" data-n><option value="1">Whole inches</option><option value="2">1/2</option><option value="4">1/4</option><option value="8">1/8</option><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option></select></label>
+    <label class="check"><input type="checkbox" data-u="units.showUnit"> Show the unit</label>
+    <label class="check"><input type="checkbox" data-u="units.keepZeros"> Keep zeros (2.50)</label>
+  </div>
+  <h2>Second unit</h2>
+  <label class="check"><input type="checkbox" data-u="units.dual"> Also show a second unit</label>
+  <div class="grid">
+    <label class="f"><span>Second unit</span><select data-u="units.dualUnit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option><option value="ft">ft</option><option value="ftin">feet and inches</option></select></label>
+    <label class="f"><span>Its decimals</span><select data-u="units.dualDecimals" data-n><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+  </div>
+  <h2>Area</h2>
+  <div class="grid">
+    <label class="f"><span>Area unit</span><select data-u="units.areaUnit"><option value="auto">Automatic (m² or ft²)</option><option value="m2">m²</option><option value="ft2">ft²</option><option value="cm2">cm²</option><option value="in2">in²</option></select></label>
+    <label class="f"><span>Area decimals</span><select data-u="units.areaDecimals" data-n><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+  </div>
+  <div class="bar"><div class="grid"><button id="uDefault">Use for new documents</button><button id="uApply" class="main">Apply to document</button></div></div>
+</section>
+
+<section id="manage" hidden>
+  <h2>Act on</h2>
+  <div class="seg" id="scope"><button data-v="selected" aria-pressed="true">Selected</button><button data-v="page" aria-pressed="false">This page</button><button data-v="document" aria-pressed="false">Whole document</button></div>
+  <div class="grid" style="margin-top:8px">
+    <button class="main wide" data-scoped="update">Update after changes</button>
+    <button data-scoped="show">Show</button><button data-scoped="hide">Hide</button>
+    <button data-scoped="lock">Lock</button><button data-scoped="unlock">Unlock</button>
+    <button data-scoped="resetPosition">Reset position</button><button data-scoped="remove" class="danger">Remove</button>
+    <button data-act="select" class="wide">Select all on this page</button>
+  </div>
+  <h2>Selected dimension</h2>
+  <div id="one">
+    <div class="row"><select id="labKey" aria-label="Which label" hidden></select><input type="text" id="labText" placeholder="Manual label" aria-label="Manual label"><button id="labSet">Set</button><button id="labClear">Use size</button></div>
+    <div id="manual" hidden></div>
+    <div class="f" style="margin-top:7px"><span>Move to</span><div class="seg" id="side"><button data-v="auto">Auto</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+  </div>
+  <h2 id="listTitle">On this page</h2>
+  <ul id="list"></ul>
+</section>
+</main>
+<div id="msg" role="status" aria-live="polite"></div>
+<script>(function () {var __defs = [
+/* build/core.js */ function (module, exports) {
+module.exports = { units: __load(1), layout: __load(2), style: __load(4), geometry: __load(3), svg: __load(5) };
+},
+/* src/core/units.js */ function (module, exports) {
+// Units, number formatting and parsing. No Sketch calls here.
+var MM = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 };
+var AREA = { 'mm2': 1, 'cm2': 100, 'm2': 1e6, 'in2': 645.16, 'ft2': 92903.04 };
+var AREA_LABEL = { 'mm2': 'mm²', 'cm2': 'cm²', 'm2': 'm²', 'in2': 'in²', 'ft2': 'ft²' };
+
+var DEFAULT_SCALE = { value: 1, unit: 'cm' };
+var DEFAULT_UNITS = {
+  unit: 'cm', decimals: 1, keepZeros: false, roundTo: 0, roundMode: 'nearest', showUnit: true,
+  separator: '.', fraction: 8, dual: false, dualUnit: 'ftin', dualDecimals: 2, areaUnit: 'auto', areaDecimals: 2
+};
+
+function roundBy(v, mode) {
+  // Guard against 2.4999999999 style float noise before rounding.
+  var e = Math.max(1e-9, Math.abs(v) * 1e-10);
+  if (mode === 'up') return Math.ceil(v - e);
+  if (mode === 'down') return Math.floor(v + e);
+  return Math.floor(v + 0.5 + e);
+}
+
+function formatNumber(v, decimals, u) {
+  var step = Number(u.roundTo) || 0;
+  if (step > 0) v = roundBy(v / step, u.roundMode) * step;
+  var p = Math.pow(10, decimals);
+  v = roundBy(v * p, step > 0 ? 'nearest' : u.roundMode) / p;
+  var s = v.toFixed(decimals);
+  if (!u.keepZeros && s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return u.separator === ',' ? s.replace('.', ',') : s;
+}
+
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+
+function formatFeetInches(mm, u) {
+  var den = Number(u.fraction) || 8;
+  var n = roundBy(mm / 25.4 * den, u.roundMode);       // whole number of 1/den inches
+  var perFoot = 12 * den, ft = Math.floor(n / perFoot);
+  n -= ft * perFoot;
+  var inch = Math.floor(n / den), num = n - inch * den, frac = '';
+  if (num) { var g = gcd(num, den); frac = (num / g) + '/' + (den / g); }
+  var i = (inch || !frac ? String(inch) : '') + (inch && frac ? ' ' : '') + frac + '"';
+  return ft ? ft + "' " + i : i;
+}
+
+function formatOne(mm, unit, decimals, u) {
+  if (unit === 'ftin') return formatFeetInches(mm, u);
+  return formatNumber(mm / MM[unit], decimals, u) + (u.showUnit ? ' ' + unit : '');
+}
+
+function pointsToMM(points, scale) { return points * scale.value * MM[scale.unit]; }
+
+function formatLength(points, scale, u) {
+  var mm = pointsToMM(points, scale), s = formatOne(mm, u.unit, u.decimals, u);
+  // A step such as "nearest 5" is meant for the main unit only.
+  if (u.dual) s += ' / ' + formatOne(mm, u.dualUnit, u.dualDecimals, Object.assign({}, u, { roundTo: 0 }));
+  return s;
+}
+
+function areaUnitFor(u, unit) {
+  if (u.areaUnit && u.areaUnit !== 'auto') return u.areaUnit;
+  return /^(in|ft|ftin)$/.test(unit || u.unit) ? 'ft2' : 'm2';
+}
+
+function formatArea(points2, scale, u) {
+  var k = scale.value * MM[scale.unit], mm2 = points2 * k * k;
+  function one(a) {
+    return formatNumber(mm2 / AREA[a], u.areaDecimals, Object.assign({}, u, { roundTo: 0 })) + (u.showUnit ? ' ' + AREA_LABEL[a] : '');
+  }
+  var a = areaUnitFor(u), s = one(a);
+  if (u.dual) { var b = a === 'ft2' || a === 'in2' ? 'm2' : 'ft2'; s += ' / ' + one(b); }
+  return s;
+}
+
+function parseNumber(s) {
+  s = String(s === null || s === undefined ? '' : s).trim().replace(/[\s\u00a0\u202f]/g, '').replace(/[−–]/g, '-');
+  if (!s) return NaN;
+  var c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+  if (c >= 0 && d >= 0) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (c >= 0) s = s.split(',').length > 2 ? s.replace(/,/g, '') : s.replace(',', '.');
+  return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+}
+
+// "3/4", "2 3/4", "2.75" -> number
+function parseMixed(s) {
+  s = s.trim();
+  var m = /^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/.exec(s);
+  if (m) return Number(m[3]) ? Number(m[1] || 0) + Number(m[2]) / Number(m[3]) : NaN;
+  return parseNumber(s);
+}
+
+// Returns millimetres, or null if the text is not a usable length.
+function parseLength(text, defaultUnit) {
+  var s = String(text || '').toLowerCase().trim()
+    .replace(/[’′‘]/g, "'").replace(/[”″“]/g, '"').replace(/''/g, '"')
+    .replace(/feet|foot/g, 'ft').replace(/inches|inch/g, 'in')
+    .replace(/millimet(er|re)s?/g, 'mm').replace(/centimet(er|re)s?/g, 'cm').replace(/met(er|re)s?/g, 'm')
+    .replace(/ft\.?/g, "'").replace(/in\.?(?=\s*$)/g, '"');
+  if (!s) return null;
+  var mm, m;
+  if (s.indexOf("'") >= 0 || s.indexOf('"') >= 0) {
+    m = /^(?:([^'"]+)')?\s*-?\s*(?:([^'"]+)"?)?$/.exec(s);
+    if (!m || (!m[1] && !m[2])) return null;
+    var f = m[1] ? parseMixed(m[1]) : 0, i = m[2] ? parseMixed(m[2]) : 0;
+    mm = f * 304.8 + i * 25.4;
+  } else {
+    m = /^(.*?)(mm|cm|m)?$/.exec(s);
+    var unit = m[2] || (defaultUnit === 'ftin' ? 'in' : defaultUnit);
+    mm = parseMixed(m[1]) * MM[unit];
+  }
+  return isFinite(mm) && mm > 0 ? mm : null;
+}
+
+function calibrate(points, mm, unit) {
+  if (!(points > 0) || !(mm > 0)) return null;
+  return { value: Number((mm / points / MM[unit]).toPrecision(12)), unit: unit };
+}
+
+function num(v, min, max, name) {
+  var n = typeof v === 'number' ? v : parseNumber(v);
+  if (!isFinite(n)) throw new Error(name + ' must be a number.');
+  if (n < min || n > max) throw new Error(name + ' must be between ' + min + ' and ' + max + '.');
+  return n;
+}
+function oneOf(v, list, name) { if (list.indexOf(v) < 0) throw new Error(name + ' is not a valid choice.'); return v; }
+
+function checkScale(s) {
+  var v = typeof s.value === 'number' ? s.value : parseNumber(s.value);
+  if (!isFinite(v) || v <= 0) throw new Error('The scale must be a number above 0.');
+  return { value: v, unit: oneOf(s.unit, Object.keys(MM), 'Scale unit') };
+}
+function checkUnits(u) {
+  u = Object.assign({}, DEFAULT_UNITS, u);
+  var units = Object.keys(MM).concat('ftin');
+  return {
+    unit: oneOf(u.unit, units, 'Label unit'), decimals: Math.round(num(u.decimals, 0, 6, 'Decimals')), keepZeros: !!u.keepZeros,
+    roundTo: num(u.roundTo || 0, 0, 1e6, 'Rounding'), roundMode: oneOf(u.roundMode, ['nearest', 'up', 'down'], 'Rounding'),
+    showUnit: !!u.showUnit, separator: oneOf(u.separator, ['.', ','], 'Decimal sign'),
+    fraction: oneOf(Number(u.fraction), [1, 2, 4, 8, 16, 32, 64], 'Fraction'), dual: !!u.dual,
+    dualUnit: oneOf(u.dualUnit, units, 'Second unit'), dualDecimals: Math.round(num(u.dualDecimals, 0, 6, 'Second unit decimals')),
+    areaUnit: oneOf(u.areaUnit, ['auto'].concat(Object.keys(AREA)), 'Area unit'), areaDecimals: Math.round(num(u.areaDecimals, 0, 6, 'Area decimals'))
+  };
+}
+
+module.exports = { MM: MM, DEFAULT_SCALE: DEFAULT_SCALE, DEFAULT_UNITS: DEFAULT_UNITS, formatLength: formatLength, formatArea: formatArea,
+  parseLength: parseLength, parseNumber: parseNumber, calibrate: calibrate, checkScale: checkScale, checkUnits: checkUnits, num: num, oneOf: oneOf, pointsToMM: pointsToMM };
+
+},
+/* src/core/layout.js */ function (module, exports) {
+// Turns measurements into simple shapes (lines, polygons, dots, text). No Sketch calls.
+// "hard" rectangles are the parts that must never cover anything: line, ends, ticks, label.
+var G = __load(3);
+var P = G.P, add = G.add, sub = G.sub, dot = G.dot;
+var CLEAR = 2; // free space kept around drawing
+
+function readable(u) { // text angle in [-90, 90)
+  var a = Math.atan2(u.y, u.x) * 180 / Math.PI;
+  a = Math.round(a * 1e6) / 1e6;
+  while (a >= 90) a -= 180;
+  while (a < -90) a += 180;
+  return a;
+}
+function deg(u) { return Math.atan2(u.y, u.x) * 180 / Math.PI; }
+
+function Canvas(st, measure) {
+  this.st = st; this.measure = measure; this.prims = []; this.hard = [];
+}
+Canvas.prototype = {
+  rect: function (c, w, h, angle) { this.hard.push({ c: c, w: w, h: h, angle: angle }); },
+  line: function (p, q, role, name, hard) {
+    if (G.dist(p, q) < 0.01) return;
+    this.prims.push({ t: 'line', p: p, q: q, role: role, name: name });
+    if (hard) this.rect(G.mid(p, q), G.dist(p, q), this.st.line.thickness, deg(sub(q, p)));
+  },
+  tick: function (at, n, length, name) { this.line(add(at, n, -length / 2), add(at, n, length / 2), 'tick', name, true); },
+  // dir points from the span outwards; an "inside" arrow has its body inside the span
+  end: function (at, dir, outside, name) {
+    var e = this.st.ends, s = e.size, m = P(-dir.y, dir.x);
+    if (e.type === 'arrow') {
+      var back = add(at, dir, outside ? s : -s);
+      this.prims.push({ t: 'poly', pts: [at, add(back, m, s * 0.32), add(back, m, -s * 0.32)], name: name });
+      this.rect(G.mid(at, back), s, s * 0.64, deg(dir));
+    } else if (e.type === 'slash') {
+      var a = readable(dir) * Math.PI / 180, d = P(Math.cos(a - Math.PI / 4), Math.sin(a - Math.PI / 4));
+      this.line(add(at, d, -s / 2), add(at, d, s / 2), 'end', name, true);
+    } else if (e.type === 'dot') {
+      this.prims.push({ t: 'dot', c: at, r: s / 2, name: name });
+      this.rect(at, s, s, 0);
+    }
+  },
+  label: function (c, angle, text, size, key) {
+    var pad = this.pad();
+    if (this.st.text.bgOn) this.prims.push({ t: 'rect', c: c, w: size.w + pad * 2, h: size.h + pad * 0.5, angle: angle, name: 'Label background' });
+    this.prims.push({ t: 'text', c: c, w: size.w, h: size.h, angle: angle, text: text, key: key, name: 'Label' });
+    this.rect(c, size.w + (this.st.text.bgOn ? pad * 2 : 0), size.h + (this.st.text.bgOn ? pad * 0.5 : 0), angle);
+  },
+  pad: function () { return Math.max(2, this.st.text.size * 0.3); },
+  // Offset of the label centre from the line, along the text's own "up" direction
+  rise: function (size) { return (this.st.line.thickness + size.h) / 2 + this.pad() * 0.4; }
+};
+function endLength(st) { return st.ends.type === 'arrow' ? st.ends.size : st.ends.type === 'none' ? 0 : st.ends.size / 2; }
+function upOf(angle) { var t = angle * Math.PI / 180; return P(Math.sin(t), -Math.cos(t)); }
+
+// Draws one measured span A-B. Returns what could not be placed inside.
+function span(cv, A, B, u, text, key, opt) {
+  var st = cv.st, L = dot(sub(B, A), u), size = cv.measure(text, st.text), pad = cv.pad(), el = endLength(st), arrow = st.ends.type === 'arrow';
+  var centered = st.text.position === 'center', angle = readable(u);
+  var endsIn = !arrow || L >= 2 * el + 3, fits;
+  if (centered) {
+    fits = L >= size.w + 2 * pad + (endsIn ? 2 * el : 0) + 4;
+    if (!fits && arrow && L >= size.w + 2 * pad && !opt.chain) { fits = true; endsIn = false; }
+    if (!fits && arrow && opt.chain && L >= size.w + 2 * pad) { fits = true; endsIn = false; }
+  } else fits = L >= size.w + 4 + (st.ends.type === 'slash' ? st.ends.size * 0.7 : 0);
+  var c = G.mid(A, B), drawEnds = !(opt.chain && arrow && !endsIn);
+  // the dimension line itself, stopping at the arrow bases
+  var trim = arrow && endsIn ? el * 0.9 : 0, a = add(A, u, trim), b = add(B, u, -trim);
+  if (centered && fits) {
+    cv.line(a, add(c, u, -(size.w / 2 + pad)), 'line', 'Dimension line', true);
+    cv.line(add(c, u, size.w / 2 + pad), b, 'line', 'Dimension line', true);
+  } else cv.line(a, b, 'line', 'Dimension line', true);
+  if (drawEnds && !opt.sharedEnds) {
+    cv.end(A, P(-u.x, -u.y), !endsIn, 'Start end'); cv.end(B, u, !endsIn, 'End end');
+    if (!endsIn) { cv.line(add(A, u, -el * 0.9), add(A, u, -2 * el), 'line', 'Dimension line', true); cv.line(add(B, u, el * 0.9), add(B, u, 2 * el), 'line', 'Dimension line', true); }
+  }
+  if (fits) {
+    // a label nearly as wide as the span also has to clear the arrows or dots at the ends
+    var e = st.ends, tight = L < size.w + 2 * el + 6, tall = !tight ? 0 : e.type === 'arrow' ? e.size * 0.32 : e.type === 'slash' ? e.size * 0.36 : e.type === 'dot' ? e.size / 2 : 0;
+    var up = upOf(angle), k = centered ? 0 : (st.text.position === 'above' ? 1 : -1) * (cv.rise(size) + tall);
+    cv.label(add(c, up, k), angle, text, size, key);
+  } else if (!opt.chain) {
+    var d = opt.labelEnd === 'a' ? P(-u.x, -u.y) : u, from = opt.labelEnd === 'a' ? A : B;
+    var start = !endsIn ? 2 * el : Math.max(el, st.ticks.on ? 1 : 0), off = Math.max(start, el + 4) + pad;
+    cv.line(add(from, d, !endsIn ? 2 * el : (arrow ? 0 : 0)), add(from, d, off - pad * 0.5), 'line', 'Dimension line', true);
+    cv.label(add(from, d, off + size.w / 2), angle, text, size, key);
+  }
+  return { fits: fits, arrows: drawEnds && endsIn, size: size, angle: angle };
+}
+
+// Where may an extension line start so it does not run over anything? Returns null if there is no room.
+function extStart(p, u, n, from, to, obstacles) {
+  var last = -Infinity, x = dot(p, u), W = 0.75;
+  obstacles.forEach(function (o) {
+    o.polys.forEach(function (g) {
+      var m = o.closed ? g.length : g.length - 1;
+      for (var i = 0; i < m; i++) {
+        var a = g[i], b = g[(i + 1) % g.length], ax = dot(a, u) - x, bx = dot(b, u) - x, t0 = 0, t1 = 1, w = W + (o.pad || 0);
+        if (Math.abs(bx - ax) < 1e-9) { if (Math.abs(ax) > w) continue; } else {
+          var q = (-w - ax) / (bx - ax), r = (w - ax) / (bx - ax); t0 = Math.max(0, Math.min(q, r)); t1 = Math.min(1, Math.max(q, r)); if (t0 > t1) continue;
+        }
+        var ys = [t0, t1].map(function (t) { return dot(a, n) + t * dot(sub(b, a), n); });
+        if (Math.min(ys[0], ys[1]) - (o.pad || 0) > to) continue; // further out than the dimension: not in the way
+        ys.forEach(function (y) { y = Math.min(y, to); if (y > from + 0.01) last = Math.max(last, y + (o.pad || 0)); });
+        if (Math.min(dot(a, n), dot(b, n)) < from && Math.max(dot(a, n), dot(b, n)) > from) last = Math.max(last, from);
+      }
+    });
+  });
+  var s = last > -Infinity ? Math.max(from, last + CLEAR) : from;
+  return s < to - 0.5 ? s : null;
+}
+function extension(cv, p, P1, u, n, level, obstacles, name) {
+  var e = cv.st.ext, pn = dot(p, n), sg = level >= pn ? 1 : -1, N = P(n.x * sg, n.y * sg), lv = level * sg, base = pn * sg;
+  if (lv - base < 0.5) return;
+  var from = base + e.gap;
+  if (e.length > 0) from = Math.max(from, lv - e.length);
+  var at = add(P1, n, -level), s = from < lv ? extStart(P1, u, N, from, lv, obstacles) : null;
+  var A = s === null ? lv : s;
+  cv.line(add(at, N, A), add(at, N, lv + e.over), 'ext', name, false);
+  if (e.over > 0) cv.rect(add(at, N, lv + e.over / 2), e.over, cv.st.line.thickness, deg(n));
+}
+
+// spec: {a, b, u, n, base, level, shift, text, noExt, labelEnd}
+function linear(spec, st, measure, obstacles) {
+  var cv = new Canvas(st, measure), u = spec.u, n = spec.n, sh = spec.shift || 0;
+  var a = add(spec.a, u, sh), b = add(spec.b, u, sh);
+  var A = add(a, n, spec.level - dot(a, n)), B = add(b, n, spec.level - dot(b, n));
+  if (st.ext.on && !spec.noExt) { extension(cv, a, A, u, n, spec.level, obstacles || [], 'Extension line'); extension(cv, b, B, u, n, spec.level, obstacles || [], 'Extension line'); }
+  if (st.ticks.on) { cv.tick(A, n, st.ticks.length, 'Tick'); cv.tick(B, n, st.ticks.length, 'Tick'); }
+  span(cv, A, B, u, spec.text, 'main', { labelEnd: spec.labelEnd });
+  return cv;
+}
+
+function touches(r, list, pad) {
+  var q = G.rectAt(r.c, r.w + 2 * pad, r.h + 2 * pad, r.angle), box = G.bounds(q);
+  return list.some(function (o) { var g = G.rectAt(o.c, o.w, o.h, o.angle); return G.hits(q, box, { polys: [g], closed: true, solid: true, box: G.bounds(g) }); });
+}
+
+// spec: {stops:[{p}], u, n, level, shift, texts:[], total: text|null}
+function chain(spec, st, measure, obstacles) {
+  var cv = new Canvas(st, measure), u = spec.u, n = spec.n, lv = spec.level, sh = spec.shift || 0, S = spec.stops;
+  var src = S.map(function (s) { return add(s, u, sh); });
+  var at = src.map(function (p) { return add(p, n, lv - dot(p, n)); });
+  var shared = st.ends.type === 'slash' || st.ends.type === 'dot', res = [], i;
+  for (i = 0; i < S.length - 1; i++) res.push(span(cv, at[i], at[i + 1], u, spec.texts[i], 's' + i, { chain: true, sharedEnds: shared }));
+  at.forEach(function (p, j) {
+    if (shared) cv.end(p, u, false, 'End');
+    var bare = st.ends.type === 'arrow' && ((j > 0 && !res[j - 1].arrows) || (j < res.length && !res[j].arrows));
+    if (st.ticks.on || bare) cv.tick(p, n, Math.max(st.ticks.on ? st.ticks.length : 0, bare ? st.ends.size : 0), 'Tick');
+    if (st.ext.on && !spec.noExt) extension(cv, src[j], p, u, n, lv, obstacles || [], 'Extension line');
+  });
+  // labels that do not fit move outwards (and sideways if needed), with a small leader line
+  res.forEach(function (r, j) {
+    if (r.fits) return;
+    var c = G.mid(at[j], at[j + 1]), w = r.size.w, h = r.size.h, tries = [], done = false;
+    var k = Math.max(st.ticks.on || st.ends.type === 'arrow' ? Math.max(st.ticks.on ? st.ticks.length : 0, st.ends.size) / 2 : 0, st.ends.size / 2, st.ext.on ? st.ext.over : 0) + 4;
+    var body = cv.hard.filter(function (q) { return Math.abs(dot(q.c, n) - lv) > st.line.thickness + 0.01; });
+    for (var g = 0; g < 24; g++) for (var x = -40; x <= 40; x++) tries.push([g * h / 3, x * Math.max(4, w / 6)]);
+    tries.sort(function (p, q) { return (p[0] + Math.abs(p[1]) * 0.8) - (q[0] + Math.abs(q[1]) * 0.8); });
+    tries.some(function (t) {
+      var lc = add(add(c, n, k + t[0] + h / 2), u, t[1]), p0 = add(c, n, st.line.thickness), p1 = add(add(c, n, k + t[0] - 1), u, t[1]);
+      if (touches({ c: lc, w: w, h: h, angle: r.angle }, cv.hard, 1.5)) return false;
+      if (touches({ c: G.mid(p0, p1), w: G.dist(p0, p1), h: st.line.thickness, angle: deg(sub(p1, p0)) }, body, 0.3)) return false;
+      cv.line(p0, p1, 'leader', 'Leader line', true); cv.label(lc, r.angle, spec.texts[j], r.size, 's' + j);
+      return (done = true);
+    });
+    if (!done) { var top = extent(cv.hard, n)[1]; cv.label(add(c, n, top - lv + 2 + h / 2), r.angle, spec.texts[j], r.size, 's' + j); }
+  });
+  if (spec.total !== null && spec.total !== undefined) {
+    var row = cv.hard.slice(), out = extent(row, n), z = S.length - 1;
+    var probe = new Canvas(st, measure); drawTotal(probe, 0);
+    var inner = -Math.min.apply(null, probe.hard.map(function (h) { return proj(h, n)[0]; }).concat(0));
+    var tl = out[1] + Math.max(st.place.spacing, CLEAR) + inner, rects = row.map(asObstacle);
+    drawTotal(cv, tl);
+    if (st.ext.on && !spec.noExt) [0, z].forEach(function (j) {
+      var from = lv + st.ext.over, s = extStart(at[j], u, n, from, tl, rects.filter(function (o) { return G.bounds(o.polys[0].map(function (p) { return P(dot(p, n), 0); })).x1 > from + 0.5; }));
+      var base = add(at[j], n, -lv); cv.line(add(base, n, s === null ? tl : s), add(base, n, tl + st.ext.over), 'ext', 'Extension line', false);
+      if (st.ext.over) cv.rect(add(base, n, tl + st.ext.over / 2), st.ext.over, st.line.thickness, deg(n));
+    });
+  }
+  function drawTotal(c, level) {
+    var A = add(at[0], n, level - lv), B = add(at[S.length - 1], n, level - lv);
+    if (level === 0) { A = add(at[0], n, -lv); B = add(at[S.length - 1], n, -lv); }
+    if (st.ticks.on) { c.tick(A, n, st.ticks.length, 'Tick'); c.tick(B, n, st.ticks.length, 'Tick'); }
+    span(c, A, B, u, spec.total, 'total', {});
+  }
+  return cv;
+}
+function proj(h, n) { var v = G.rectAt(h.c, h.w, h.h, h.angle).map(function (p) { return dot(p, n); }); return [Math.min.apply(null, v), Math.max.apply(null, v)]; }
+function extent(hard, n) { var a = Infinity, b = -Infinity; hard.forEach(function (h) { var p = proj(h, n); a = Math.min(a, p[0]); b = Math.max(b, p[1]); }); return [a, b]; }
+function asObstacle(h) { var g = G.rectAt(h.c, h.w, h.h, h.angle); return { polys: [g], closed: true, solid: true, box: G.bounds(g), pad: 0 }; }
+
+function blocked(hard, shift, obstacles) {
+  return obstacles.some(function (o) {
+    return hard.some(function (h) {
+      var k = CLEAR + (o.pad || 0), q = G.rectAt(add(h.c, shift), h.w + 2 * k, h.h + 2 * k, h.angle);
+      return G.hits(q, G.bounds(q), o);
+    });
+  });
+}
+function hardBox(hard) { var pts = []; hard.forEach(function (h) { pts = pts.concat(G.rectAt(h.c, h.w, h.h, h.angle)); }); return G.bounds(pts); }
+
+// Move outwards from the wanted distance until nothing is covered.
+function findLevel(draw, n, base, distance, obstacles) {
+  var level = base + distance, cv = draw(level), low = extent(cv.hard, n)[0];
+  if (low < base + CLEAR) level += base + CLEAR - low;
+  cv = draw(level);
+  var b = hardBox(cv.hard), far = 1e5, sweep = G.bounds(G.boxPoints(b).concat(G.boxPoints(b).map(function (p) { return add(p, n, far); })));
+  var near = obstacles.filter(function (o) { return G.boxesTouch(G.grow(sweep, CLEAR + (o.pad || 0)), o.box); });
+  var k = 0, limit = 0, own = extent(cv.hard, n);
+  near.forEach(function (o) { G.boxPoints(o.box).forEach(function (p) { limit = Math.max(limit, dot(p, n) + (o.pad || 0) + CLEAR * 2 - own[0]); }); });
+  for (var i = 0; k < limit; i++) { if (!blocked(cv.hard, P(n.x * k, n.y * k), near)) return level + k; k += i < 400 ? 1 : 5; }
+  return level + Math.max(0, limit);
+}
+
+/* candidates: [{n, base, draw(level, obstacles)}] in order of preference.
+   clip: visible area of the frame, or null. Returns the cheapest free position. */
+function place(candidates, distance, obstacles, clip) {
+  var best = null;
+  candidates.forEach(function (c, i) {
+    var level = findLevel(function (l) { return c.draw(l, []); }, c.n, c.base, c.distance === undefined ? distance : c.distance, obstacles);
+    var cv = c.draw(level, obstacles), out = clip && !G.boxContains(clip, hardBox(cv.hard), 0.5);
+    var cost = (level - c.base) + i * 0.5 + (out ? 1e6 : 0) + (c.penalty || 0);
+    if (!best || cost < best.cost - 1e-6) best = { cost: cost, level: level, base: c.base, n: c.n, cv: cv, clipped: !!out, candidate: c };
+  });
+  return best;
+}
+
+// Room label: the free spot nearest the middle, else just outside the shape.
+function areaLabel(polys, text, st, measure, obstacles, at) {
+  var size = measure(text, st.text), all = [], cv;
+  function draw(c) { cv = new Canvas(st, measure); cv.label(c, 0, text, size, 'main'); return cv; }
+  if (at) return draw(at);
+  polys.forEach(function (g) { all = all.concat(g); });
+  var b = G.bounds(all), edge = [{ polys: polys, closed: true, solid: false, box: b, pad: 0 }].concat(obstacles);
+  var mid = P((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2), N = 40, list = [mid];
+  for (var i = 1; i < N; i++) for (var j = 1; j < N; j++) list.push(P(b.x0 + (b.x1 - b.x0) * i / N, b.y0 + (b.y1 - b.y0) * j / N));
+  list.sort(function (p, q) { return G.dist(p, mid) - G.dist(q, mid); });
+  for (i = 0; i < list.length; i++) if (G.inPolygons(list[i], polys) && !blocked(draw(list[i]).hard, P(0, 0), edge)) return draw(list[i]);
+  var best = place([P(0, -1), P(0, 1), P(1, 0), P(-1, 0)].map(function (n) {
+    var base = Math.max.apply(null, all.map(function (p) { return dot(p, n); }));
+    return { n: n, base: base, draw: function (l) { return draw(add(mid, n, l - dot(mid, n))); } };
+  }), CLEAR, obstacles, null);
+  return best.cv;
+}
+
+module.exports = { linear: linear, chain: chain, place: place, areaLabel: areaLabel, asObstacle: asObstacle, hardBox: hardBox, blocked: blocked, readable: readable, touches: touches, CLEAR: CLEAR };
+
+},
+/* src/core/geometry.js */ function (module, exports) {
+// Plane geometry. Points are {x, y}, y grows downwards, matrices are [a,b,c,d,e,f].
+function P(x, y) { return { x: x, y: y }; }
+function add(p, v, k) { k = k === undefined ? 1 : k; return P(p.x + v.x * k, p.y + v.y * k); }
+function sub(p, q) { return P(p.x - q.x, p.y - q.y); }
+function dot(p, q) { return p.x * q.x + p.y * q.y; }
+function len(v) { return Math.sqrt(v.x * v.x + v.y * v.y); }
+function dist(p, q) { return len(sub(p, q)); }
+function unit(v) { var l = len(v); return l ? P(v.x / l, v.y / l) : P(1, 0); }
+function mid(p, q) { return P((p.x + q.x) / 2, (p.y + q.y) / 2); }
+
+function mul(m, n) { // apply n first, then m
+  return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+    m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+}
+function apply(m, p) { return P(m[0] * p.x + m[2] * p.y + m[4], m[1] * p.x + m[3] * p.y + m[5]); }
+function invert(m) {
+  var d = m[0] * m[3] - m[1] * m[2];
+  return [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d];
+}
+// Local layer coordinates -> parent. Sketch rotates first and flips afterwards, around the centre.
+function layerMatrix(f, rotation, flipH, flipV) {
+  var t = (rotation || 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), h = flipH ? -1 : 1, v = flipV ? -1 : 1;
+  var m = [h * c, v * s, -h * s, v * c, f.x + f.width / 2, f.y + f.height / 2];
+  return mul(m, [1, 0, 0, 1, -f.width / 2, -f.height / 2]);
+}
+
+function bounds(pts) {
+  var b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  pts.forEach(function (p) { b.x0 = Math.min(b.x0, p.x); b.y0 = Math.min(b.y0, p.y); b.x1 = Math.max(b.x1, p.x); b.y1 = Math.max(b.y1, p.y); });
+  return b;
+}
+function grow(b, k) { return { x0: b.x0 - k, y0: b.y0 - k, x1: b.x1 + k, y1: b.y1 + k }; }
+function boxesTouch(a, b) { return a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1; }
+function boxContains(a, b, tol) { tol = tol || 0; return a.x0 <= b.x0 + tol && a.y0 <= b.y0 + tol && a.x1 >= b.x1 - tol && a.y1 >= b.y1 - tol; }
+function boxPoints(b) { return [P(b.x0, b.y0), P(b.x1, b.y0), P(b.x1, b.y1), P(b.x0, b.y1)]; }
+
+function rectAt(c, w, h, angle) { // rotated rectangle around its centre
+  var t = angle * Math.PI / 180, u = P(Math.cos(t), Math.sin(t)), v = P(-Math.sin(t), Math.cos(t));
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (k) { return add(add(c, u, k[0] * w / 2), v, k[1] * h / 2); });
+}
+function thick(p, q, w) { // a line as a thin rectangle
+  var u = unit(sub(q, p)), l = dist(p, q);
+  return rectAt(mid(p, q), l + w, w, Math.atan2(u.y, u.x) * 180 / Math.PI);
+}
+
+function inPolygons(p, polys) { // even-odd, so holes work
+  var inside = false;
+  polys.forEach(function (g) {
+    for (var i = 0, j = g.length - 1; i < g.length; j = i++) {
+      var a = g[i], b = g[j];
+      if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+    }
+  });
+  return inside;
+}
+function segmentHitsConvex(p, q, poly) { // Cyrus-Beck clip
+  var area = signedArea(poly), t0 = 0, t1 = 1, d = sub(q, p), s = area >= 0 ? 1 : -1;
+  for (var i = 0; i < poly.length; i++) {
+    var a = poly[i], b = poly[(i + 1) % poly.length], n = P((b.y - a.y) * s, -(b.x - a.x) * s); // outward
+    var den = dot(n, d), num = dot(n, sub(a, p));
+    if (Math.abs(den) < 1e-12) { if (num < 0) return false; } else if (den > 0) t1 = Math.min(t1, num / den); else t0 = Math.max(t0, num / den);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+function signedArea(g) { var s = 0; for (var i = 0, j = g.length - 1; i < g.length; j = i++) s += g[j].x * g[i].y - g[i].x * g[j].y; return s / 2; }
+
+// obstacle: {polys, solid, closed, box, pad}
+function hits(convex, box, o) {
+  if (!boxesTouch(box, o.box)) return false;
+  for (var k = 0; k < o.polys.length; k++) {
+    var g = o.polys[k], n = o.closed ? g.length : g.length - 1;
+    for (var i = 0; i < n; i++) if (segmentHitsConvex(g[i], g[(i + 1) % g.length], convex)) return true;
+    if (g.length === 1 && segmentHitsConvex(g[0], g[0], convex)) return true;
+  }
+  return !!o.solid && inPolygons(convex[0], o.polys);
+}
+
+// ---- SVG paths ----
+function parsePath(d) {
+  var tk = String(d).match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) || [], i = 0, c = '', cur = P(0, 0), start = P(0, 0), last = null, out = [], sp = null;
+  function n() { return Number(tk[i++]); }
+  function pt(rel) { var x = n(), y = n(); return rel ? P(cur.x + x, cur.y + y) : P(x, y); }
+  function ensure() { if (!sp) { sp = { start: cur, segs: [], closed: false }; out.push(sp); start = cur; } }
+  function line(q) { ensure(); sp.segs.push([cur, q]); cur = q; last = null; }
+  while (i < tk.length) {
+    if (/[a-zA-Z]/.test(tk[i])) c = tk[i++];
+    var r = c === c.toLowerCase(), C = c.toUpperCase(), a, b, e;
+    if (C === 'Z') { if (sp) { sp.closed = true; cur = start; } sp = null; continue; }
+    if (i >= tk.length) break;
+    if (C === 'M') { cur = pt(r); start = cur; sp = { start: cur, segs: [], closed: false }; out.push(sp); c = r ? 'l' : 'L'; last = null; }
+    else if (C === 'L') line(pt(r));
+    else if (C === 'H') { a = n(); line(P(r ? cur.x + a : a, cur.y)); }
+    else if (C === 'V') { a = n(); line(P(cur.x, r ? cur.y + a : a)); }
+    else if (C === 'C' || C === 'S') { ensure(); a = C === 'C' ? pt(r) : (last ? P(2 * cur.x - last.x, 2 * cur.y - last.y) : cur); b = pt(r); e = pt(r); sp.segs.push([cur, a, b, e]); cur = e; last = b; }
+    else if (C === 'Q') { ensure(); a = pt(r); e = pt(r); sp.segs.push([cur, add(cur, sub(a, cur), 2 / 3), add(e, sub(a, e), 2 / 3), e]); cur = e; last = null; }
+    else if (C === 'A') { i += 5; line(pt(r)); }
+    else throw new Error('Unknown path command ' + c);
+  }
+  return out.filter(function (s) { return s.segs.length; });
+}
+function mapPath(subs, m) {
+  return subs.map(function (s) { return { start: apply(m, s.start), closed: s.closed, segs: s.segs.map(function (g) { return g.map(function (p) { return apply(m, p); }); }) }; });
+}
+function flatten(subs, steps) {
+  steps = steps || 16;
+  return subs.map(function (s) {
+    var pts = [s.segs[0][0]];
+    s.segs.forEach(function (g) {
+      if (g.length === 2) { if (dist(g[1], pts[pts.length - 1]) > 1e-9) pts.push(g[1]); return; }
+      for (var k = 1; k <= steps; k++) {
+        var t = k / steps, v = 1 - t, a = v * v * v, b = 3 * v * v * t, c = 3 * v * t * t, d = t * t * t;
+        pts.push(P(a * g[0].x + b * g[1].x + c * g[2].x + d * g[3].x, a * g[0].y + b * g[1].y + c * g[2].y + d * g[3].y));
+      }
+    });
+    if (pts.length > 2 && dist(pts[0], pts[pts.length - 1]) < 1e-6) pts.pop();
+    return pts;
+  });
+}
+// Exact area, curves included. Sub-paths inside others count as holes.
+function pathArea(subs) {
+  function cross(p, q) { return p.x * q.y - q.x * p.y; }
+  var flat = flatten(subs, 24);
+  return Math.abs(subs.reduce(function (sum, s, i) {
+    var a = 0, end = s.start;
+    s.segs.forEach(function (g) {
+      if (g.length === 2) a += cross(g[0], g[1]) / 2;
+      else a += (6 * cross(g[0], g[1]) + 3 * cross(g[0], g[2]) + cross(g[0], g[3]) + 3 * cross(g[1], g[2]) + 3 * cross(g[1], g[3]) + 6 * cross(g[2], g[3])) / 20;
+      end = g[g.length - 1];
+    });
+    a += cross(end, s.start) / 2;
+    var probe = innerPoint(flat[i]), depth = 0;
+    flat.forEach(function (o, j) { if (j !== i && Math.abs(signedArea(o)) > Math.abs(signedArea(flat[i])) && inPolygons(probe, [o])) depth++; });
+    return sum + (depth % 2 ? -1 : 1) * Math.abs(a);
+  }, 0));
+}
+function innerPoint(g) { // a point just inside the outline
+  for (var i = 0; i < g.length; i++) {
+    var a = g[i], b = g[(i + 1) % g.length], u = unit(sub(b, a)), m = mid(a, b), e = Math.min(0.01, dist(a, b) / 10);
+    if (e > 0) { var p = P(m.x - u.y * e, m.y + u.x * e), q = P(m.x + u.y * e, m.y - u.x * e); if (inPolygons(p, [g])) return p; if (inPolygons(q, [g])) return q; }
+  }
+  return g[0];
+}
+
+module.exports = { P: P, add: add, sub: sub, dot: dot, len: len, dist: dist, unit: unit, mid: mid, mul: mul, apply: apply, invert: invert, layerMatrix: layerMatrix,
+  bounds: bounds, grow: grow, boxesTouch: boxesTouch, boxContains: boxContains, boxPoints: boxPoints, rectAt: rectAt, thick: thick, inPolygons: inPolygons,
+  segmentHitsConvex: segmentHitsConvex, signedArea: signedArea, hits: hits, parsePath: parsePath, mapPath: mapPath, flatten: flatten, pathArea: pathArea };
+
+},
+/* src/core/style.js */ function (module, exports) {
+// Style defaults, built-in presets and validation.
+var U = __load(1);
+function make(o) {
+  var s = {
+    text: { font: 'Helvetica Neue', weight: 5, size: 11, color: '#555555', bgOn: false, bgColor: '#ffffff', prefix: '', suffix: '', position: 'above' },
+    line: { color: '#8a8a8a', opacity: 100, thickness: 0.5, dashed: false, dash: 4 },
+    ends: { type: 'arrow', size: 6 },
+    ticks: { on: true, length: 8 },
+    ext: { on: true, gap: 3, over: 3, length: 0 },
+    place: { side: 'auto', distance: 20, spacing: 6, rotated: 'true' }
+  };
+  Object.keys(o || {}).forEach(function (k) { Object.assign(s[k], o[k]); });
+  return s;
+}
+var BUILTIN = {
+  'Subtle': make(),
+  'Technical': make({ text: { font: 'Helvetica Neue', size: 10, color: '#111111', position: 'above' }, line: { color: '#111111', thickness: 0.75 }, ends: { type: 'slash', size: 8 }, ticks: { on: false }, ext: { gap: 4, over: 5 }, place: { distance: 24 } }),
+  'Bold': make({ text: { weight: 9, size: 14, color: '#d0342c', position: 'center' }, line: { color: '#d0342c', thickness: 1.5 }, ends: { type: 'arrow', size: 9 }, ticks: { on: true, length: 14 }, ext: { gap: 4, over: 6 }, place: { distance: 28 } })
+};
+function color(v, name) {
+  var m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(String(v).trim());
+  if (!m) throw new Error(name + ' must be a color like #336699.');
+  var h = m[1].toLowerCase();
+  return '#' + (h.length === 3 ? h.replace(/./g, '$&$&') : h);
+}
+function check(i) {
+  var s = make(), n = U.num, one = U.oneOf;
+  Object.keys(s).forEach(function (k) { Object.assign(s[k], i && i[k]); });
+  var font = String(s.text.font || '').trim();
+  if (!font) throw new Error('Choose a font.');
+  return {
+    text: { font: font, weight: Math.round(n(s.text.weight, 0, 12, 'Font weight')), size: n(s.text.size, 1, 1000, 'Text size'), color: color(s.text.color, 'Text color'),
+      bgOn: !!s.text.bgOn, bgColor: color(s.text.bgColor, 'Background color'), prefix: String(s.text.prefix || '').slice(0, 60), suffix: String(s.text.suffix || '').slice(0, 60), position: one(s.text.position, ['above', 'center', 'below'], 'Text position') },
+    line: { color: color(s.line.color, 'Line color'), opacity: n(s.line.opacity, 0, 100, 'Opacity'), thickness: n(s.line.thickness, 0.05, 100, 'Thickness'), dashed: !!s.line.dashed, dash: n(s.line.dash, 0.1, 500, 'Dash length') },
+    ends: { type: one(s.ends.type, ['arrow', 'slash', 'dot', 'none'], 'Line ends'), size: n(s.ends.size, 0.5, 500, 'End size') },
+    ticks: { on: !!s.ticks.on, length: n(s.ticks.length, 0.5, 1000, 'Tick length') },
+    ext: { on: !!s.ext.on, gap: n(s.ext.gap, 0, 1000, 'Extension line gap'), over: n(s.ext.over, 0, 1000, 'Extension line overshoot'), length: n(s.ext.length, 0, 100000, 'Extension line length') },
+    place: { side: one(s.place.side, ['auto', 'top', 'bottom', 'left', 'right'], 'Side'), distance: n(s.place.distance, 0, 100000, 'Distance'), spacing: n(s.place.spacing, 0, 1000, 'Spacing'), rotated: one(s.place.rotated, ['true', 'box'], 'Rotated layers') }
+  };
+}
+module.exports = { make: make, BUILTIN: BUILTIN, check: check };
+
+},
+/* src/core/svg.js */ function (module, exports) {
+// Draws layout shapes as SVG, for the live preview.
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var CSS_WEIGHT = [100, 100, 200, 300, 300, 400, 500, 600, 600, 700, 800, 900, 900];
+function f(n) { return Math.round(n * 100) / 100; }
+module.exports = function (prims, st) {
+  var L = st.line, op = L.opacity / 100;
+  return prims.map(function (p) {
+    if (p.t === 'line') return '<line x1="' + f(p.p.x) + '" y1="' + f(p.p.y) + '" x2="' + f(p.q.x) + '" y2="' + f(p.q.y) + '" stroke="' + L.color + '" stroke-opacity="' + op + '" stroke-width="' + L.thickness + '"' + (L.dashed && p.role === 'line' ? ' stroke-dasharray="' + L.dash + '"' : '') + '/>';
+    if (p.t === 'poly') return '<polygon points="' + p.pts.map(function (q) { return f(q.x) + ',' + f(q.y); }).join(' ') + '" fill="' + L.color + '" fill-opacity="' + op + '"/>';
+    if (p.t === 'dot') return '<circle cx="' + f(p.c.x) + '" cy="' + f(p.c.y) + '" r="' + p.r + '" fill="' + L.color + '" fill-opacity="' + op + '"/>';
+    var tr = ' transform="rotate(' + f(p.angle) + ' ' + f(p.c.x) + ' ' + f(p.c.y) + ')"';
+    if (p.t === 'rect') return '<rect x="' + f(p.c.x - p.w / 2) + '" y="' + f(p.c.y - p.h / 2) + '" width="' + f(p.w) + '" height="' + f(p.h) + '" fill="' + st.text.bgColor + '"' + tr + '/>';
+    return '<text x="' + f(p.c.x) + '" y="' + f(p.c.y) + '" text-anchor="middle" dominant-baseline="central" font-family="' + esc(st.text.font) + '" font-size="' + st.text.size + '" font-weight="' + CSS_WEIGHT[st.text.weight] + '" fill="' + st.text.color + '"' + tr + '>' + esc(p.text) + '</text>';
+  }).join('');
+};
+
+}
+], __cache = {};
+function __load(i) { if (!__cache[i]) { var m = __cache[i] = { exports: {} }; __defs[i](m, m.exports); } return __cache[i].exports; }
+var __main = __load(0);
+window.HD = __main; })();</script>
+<script>
+(function () {
+  var U = HD.units, L = HD.layout, Y = HD.style, G = HD.geometry, svg = HD.svg, P = G.P;
+  var $ = function (id) { return document.getElementById(id); }, all = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
+  var st = null, style = Y.make(), scale = Object.assign({}, U.DEFAULT_SCALE), units = Object.assign({}, U.DEFAULT_UNITS), tab = 'measure', dirty = { style: false, units: false }, busy = false, timer = null;
+  var model = { style: function () { return style; }, scale: function () { return scale; }, units: function () { return units; } };
+
+  // ---- talking to Sketch ----
+  function call() { return Promise.resolve(window.postMessage.apply(window, arguments)).then(function (r) { r = r && r[0]; return typeof r === 'string' ? JSON.parse(r) : r; }); }
+  function tell(text, ok) { $('msg').textContent = text || ''; $('msg').className = ok ? '' : 'bad'; }
+  function act(name, payload) {
+    if (busy) return Promise.resolve(); busy = true;
+    return call('act', name, JSON.stringify(payload || {}), tab === 'manage').then(function (r) {
+      busy = false; if (!r || r.idle) return r;
+      if (r.result.ok && name === 'style' && !payload.quick) dirty.style = false;
+      if (r.result.ok && (name === 'units' || name === 'calibrate')) dirty.units = false;
+      if (r.result.message) tell(r.result.message, r.result.ok);
+      apply(r.state); return r;
+    }, function (e) { busy = false; tell('Sketch did not answer. Close this window and open it again. ' + (e && e.message || ''), false); });
+  }
+  function refresh() { return call('state', tab === 'manage').then(apply, function () {}); }
+
+  // ---- forms ----
+  function ref(path) { var p = path.split('.'); return { o: p.length === 3 ? null : p[0] === 'scale' ? scale : p[0] === 'units' ? units : style[p[0]], k: p[1] }; }
+  function show(root) {
+    all('[data-s],[data-u]', root).forEach(function (e) {
+      if (e === document.activeElement && e.type === 'text') return;
+      var r = ref(e.dataset.s || e.dataset.u), v = r.o[r.k];
+      if (e.type === 'checkbox') e.checked = !!v;
+      else if (e.tagName === 'SELECT') { if (e.hasAttribute('data-n')) { var best = null; [].forEach.call(e.options, function (o) { if (best === null || Math.abs(o.value - v) < Math.abs(best - v)) best = o.value; }); v = best; } e.value = v; }
+      else e.value = v;
+      e.classList.remove('wrong');
+    });
+    all('[data-c]').forEach(function (e) { var r = ref(e.dataset.c), v = String(r.o[r.k]); if (/^#[0-9a-f]{6}/i.test(v)) e.value = v.slice(0, 7); });
+  }
+  function edited(e) {
+    var was = dirty.style, isStyle = !!e.dataset.s || !!e.dataset.c, r = ref(e.dataset.s || e.dataset.u || e.dataset.c), old = r.o[r.k];
+    r.o[r.k] = e.type === 'checkbox' ? e.checked : e.hasAttribute('data-n') ? Number(e.value) : e.value;
+    dirty[isStyle ? 'style' : 'units'] = true;
+    var err = check(isStyle); e.classList.toggle('wrong', !!err && e.type === 'text');
+    if (err) tell(err, false); else tell('', true);
+    show(document.body); draw();
+    // side, distance and rotation on the Measure tab take effect straight away
+    if (isStyle && !err && e.closest('#measure') && st) { var base = JSON.parse(JSON.stringify(st.style)); base.place = Object.assign({}, style.place); dirty.style = was; act('style', { style: base, to: 'new', preset: st.preset, quick: true }); }
+    return old;
+  }
+  function check(isStyle) { try { if (isStyle) Y.check(style); else { U.checkScale(scale); U.checkUnits(units); } return null; } catch (x) { return x.message; } }
+  document.addEventListener('input', function (ev) { var e = ev.target; if (e.dataset.s || e.dataset.u || e.dataset.c) if (!(e.type === 'text' && e.closest('#measure'))) edited(e); });
+  document.addEventListener('change', function (ev) { var e = ev.target; if (e.type === 'text' && e.dataset.s && e.closest('#measure')) edited(e); });
+
+  // ---- live preview: the same layout code that draws in Sketch ----
+  var pen = document.createElement('canvas').getContext('2d'), WEIGHTS = [100, 100, 200, 300, 300, 400, 500, 600, 600, 700, 800, 900, 900];
+  function measure(t, x) { pen.font = WEIGHTS[x.weight] + ' ' + x.size + 'px "' + x.font + '"'; return { w: pen.measureText(t).width, h: x.size * 1.2 }; }
+  function draw() {
+    var s, sc, un; try { s = Y.check(style); sc = U.checkScale(scale); un = U.checkUnits(units); } catch (e) { return; }
+    var W = 251, H = 96, w2 = 24, out = [], used = [];
+    function text(n) { return s.text.prefix + U.formatLength(n, sc, un) + s.text.suffix; }
+    function dim(a, b, u, n, base) {
+      var v = G.dot(G.sub(b, a), u), r = L.place(['b', 'a'].map(function (end, i) { return { n: n, base: base, penalty: i, draw: function (l, o) { return L.linear({ a: a, b: b, u: u, n: n, level: l, text: text(v), labelEnd: end }, s, measure, o); } }; }), s.place.distance, used, null);
+      out = out.concat(r.cv.prims); used = used.concat(r.cv.hard.map(L.asObstacle));
+    }
+    dim(P(0, 0), P(W, 0), P(1, 0), P(0, -1), 0); dim(P(0, 0), P(0, H), P(0, 1), P(-1, 0), 0); dim(P(W - w2, H), P(W, H), P(1, 0), P(0, 1), H);
+    var b = G.bounds(G.boxPoints(L.hardBox(used.map(function (o) { var g = o.polys[0], c = G.mid(g[0], g[2]); return { c: c, w: 0, h: 0, angle: 0 }; }))).concat([P(0, 0), P(W, H)], used.reduce(function (r, o) { return r.concat(o.polys[0]); }, [])));
+    var m = 6; $('preview').innerHTML = '<svg viewBox="' + [b.x0 - m, b.y0 - m, b.x1 - b.x0 + 2 * m, b.y1 - b.y0 + 2 * m].join(' ') + '"><rect width="' + W + '" height="' + H + '" fill="#ece7dc" stroke="#5b554a" stroke-width="2"/>' + svg(out, s) + '</svg>';
+  }
+
+  // ---- state from Sketch ----
+  var FLAGS = { manual: ['Manual label', 1], missing: ['Source deleted', 1], copy: ['Copy, not linked', 1], stale: ['Can’t measure now', 1], moved: ['Moved by hand', 0], hidden: ['Hidden', 0], locked: ['Locked', 0] };
+  var KIND = { width: 'Width', height: 'Height', length: 'Length', free: 'Two points', gap: 'Gap', chain: 'Chain', area: 'Area' };
+  function n(c, w) { return c + ' ' + w + (c === 1 ? '' : 's'); }
+  function apply(s) {
+    if (!s) return; st = s;
+    if (!dirty.style) style = JSON.parse(JSON.stringify(s.style));
+    if (s.doc && !dirty.units) { scale = s.scale; units = s.units; }
+    var x = s.selection, t;
+    if (!s.doc) t = 'Open a document to start.';
+    else if (!x.layers && !x.dimCount) t = 'Nothing selected. Click a layer in your drawing.';
+    else { t = []; if (x.layers) t.push(n(x.layers, 'layer') + ': ' + x.names.join(', ') + (x.layers > x.names.length ? '…' : '')); if (x.dimCount) t.push(n(x.dimCount, 'dimension')); t = 'Selected ' + t.join(' and '); }
+    $('sel').textContent = t;
+    var sel = $('preset'), was = sel.value; sel.textContent = '';
+    Object.keys(s.presets).forEach(function (p) { var o = document.createElement('option'); o.value = p; o.textContent = p; sel.appendChild(o); });
+    sel.value = apply.last !== s.preset && s.presets[s.preset] ? s.preset : s.presets[was] ? was : 'Subtle'; apply.last = s.preset;
+    presetButtons(); $('lineMode').checked = s.lineMode; poll(s.lineMode);
+    if (s.doc) one(x.dims); if (s.dims) list(s);
+    show(document.body); draw();
+  }
+  function presetButtons() { var b = !st || st.builtin.indexOf($('preset').value) >= 0; $('pRename').disabled = $('pDelete').disabled = b; }
+  function one(d) {
+    var on = d.length === 1, x = d[0], key = $('labKey'), had = key.value; all('#one button, #one input').forEach(function (e) { e.disabled = !on; }); all('#side button').forEach(function (e) { e.disabled = !d.length; e.setAttribute('aria-pressed', on && x.side === e.dataset.v); });
+    key.hidden = !on || x.keys.length < 2; key.textContent = '';
+    if (!on) { $('labText').value = ''; $('labText').placeholder = d.length ? 'Select just one dimension' : 'Select a dimension'; $('manual').hidden = true; one.id = null; return; }
+    x.keys.forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = (k === 'total' ? 'Total' : 'Part ' + (Number(k.slice(1)) + 1)) + ': ' + x.texts[k]; key.appendChild(o); });
+    key.value = one.id === x.id && x.keys.indexOf(had) >= 0 ? had : x.key; one.id = x.id; one.x = x; label();
+  }
+  function label() { var x = one.x, k = $('labKey').value || x.key, m = x.over[k]; if (document.activeElement !== $('labText')) $('labText').value = m === undefined ? '' : m; $('labText').placeholder = x.texts[k] || 'Manual label'; var f = x.flags.indexOf('manual') >= 0; $('manual').hidden = !f; $('manual').textContent = f ? 'Manual label. It will not follow the drawing.' : ''; }
+  function list(s) {
+    var u = $('list'); u.textContent = ''; $('listTitle').textContent = 'On this page: ' + n(s.dimTotal, 'dimension');
+    if (!s.dims.length) { var e = document.createElement('li'); e.innerHTML = '<div class="empty">No dimensions yet. Add one from Measure.</div>'; u.appendChild(e); return; }
+    s.dims.forEach(function (d) {
+      var li = document.createElement('li'), b = document.createElement('button'), a = document.createElement('b'), k = document.createElement('span');
+      a.textContent = d.texts[d.key] || d.name; k.textContent = KIND[d.kind] || ''; b.appendChild(a); b.appendChild(k);
+      d.flags.forEach(function (f) { var t = document.createElement('span'); t.className = 'tag' + (FLAGS[f][1] ? ' warn' : ''); t.textContent = FLAGS[f][0]; b.appendChild(t); });
+      b.addEventListener('click', function () { act('focus', { id: d.id }); }); li.appendChild(b); u.appendChild(li);
+    });
+    if (s.dimTotal > s.dims.length) { var m = document.createElement('li'); m.innerHTML = '<div class="empty">Showing the first ' + s.dims.length + '.</div>'; u.appendChild(m); }
+  }
+  window.hdState = function (s) { apply(s); if (tab === 'manage') { clearTimeout(timer); timer = setTimeout(refresh, 150); } };
+
+  // ---- buttons ----
+  function seg(id, fn) { all('button', $(id)).forEach(function (b) { b.addEventListener('click', function () { all('button', $(id)).forEach(function (c) { c.setAttribute('aria-pressed', c === b); }); if (fn) fn(b.dataset.v); }); }); }
+  function val(id) { return all('[aria-pressed=true]', $(id))[0].dataset.v; }
+  function on(id, fn) { $(id).addEventListener('click', fn); }
+  function valid(isStyle) { var e = check(isStyle); if (e) tell(e, false); return !e; }
+  all('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab = b.dataset.tab; all('[data-tab]').forEach(function (c) { c.setAttribute('aria-selected', c === b); }); all('main > section').forEach(function (s) { s.hidden = s.id !== tab; }); tell('', true); refresh(); }); });
+  all('[data-act]').forEach(function (b) { b.addEventListener('click', function () { act(b.dataset.act, b.dataset.p ? JSON.parse(b.dataset.p) : {}); }); });
+  all('[data-scoped]').forEach(function (b) { b.addEventListener('click', function () { act(b.dataset.scoped, { scope: val('scope') }); }); });
+  seg('to'); seg('scope'); all('#side button').forEach(function (b) { b.addEventListener('click', function () { act('side', { side: b.dataset.v }); }); });
+  on('convert', function () { act('convert', { beside: $('beside').checked }); });
+  on('chain', function () { act('chain', { axis: $('chainAxis').value }); });
+  on('sApply', function () { if (valid(true)) act('style', { style: style, to: val('to'), preset: null }); });
+  on('sRevert', function () { dirty.style = false; tell('', true); if (document.activeElement) document.activeElement.blur(); refresh(); });
+  on('uApply', function () { if (valid(false)) act('units', { scale: scale, units: units }); });
+  on('uDefault', function () { if (valid(false)) act('unitsDefault', { scale: scale, units: units }); });
+  function calibrate() { act('calibrate', { text: $('calText').value }); }
+  on('cal', calibrate);
+  $('preset').addEventListener('change', function () { presetButtons(); load(); });
+  function load() { var p = st && st.presets[$('preset').value]; if (!p) return; style = JSON.parse(JSON.stringify(p)); dirty.style = true; show(document.body); draw(); tell('“' + $('preset').value + '” is loaded. Press Apply style to use it.', true); }
+  on('pApply', load);
+  on('pSave', function () { if (valid(true)) { dirty.style = false; act('presetSave', { name: $('pName').value, style: style }); } });
+  on('pRename', function () { act('presetRename', { from: $('preset').value, name: $('pName').value }); });
+  on('pDelete', function () { act('presetDelete', { name: $('preset').value }); });
+  function setLabel(t) { if (one.id) { if (document.activeElement) document.activeElement.blur(); act('label', { id: one.id, key: $('labKey').value || one.x.key, text: t }); } }
+  on('labSet', function () { var t = $('labText').value.trim(); if (!t) return tell('Type the label first.', false); setLabel(t); });
+  on('labClear', function () { $('labText').value = ''; setLabel(''); });
+  $('labKey').addEventListener('change', label);
+  $('labText').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('labSet').click(); });
+  $('calText').addEventListener('keydown', function (e) { if (e.key === 'Enter') calibrate(); });
+  $('lineMode').addEventListener('change', function () { act('lineMode', { on: this.checked, beside: $('beside').checked }); });
+  $('beside').addEventListener('change', function () { if ($('lineMode').checked) act('lineMode', { on: true, beside: this.checked }); });
+  function poll(onNow) { if (onNow && !poll.t) poll.t = setInterval(function () { if (!busy) act('tick'); }, 500); if (!onNow && poll.t) { clearInterval(poll.t); poll.t = null; } }
+
+  draw(); show(document.body);
+  refresh(); call('fonts').then(function (f) { f.forEach(function (x) { var o = document.createElement('option'); o.value = x; $('fonts').appendChild(o); }); }, function () {});
+})();
+</script>
+</body>
+</html>
