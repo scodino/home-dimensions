@@ -25,3 +25,13 @@ t('area label', () => { const st = Y.make(), room = [[P(0, 0), P(300, 0), P(300,
   const c = L.areaLabel(room, '5 m²', st, M, []).prims[0].c; a.ok(G.inPolygons(c, room)); const O = [ob(0, 0, 300, 90), ob(5, 100, 90, 100)]; const cv = L.areaLabel(room, '5 m²', st, M, O); a.ok(!L.blocked(cv.hard, P(0, 0), O)); a.ok(G.inPolygons(cv.prims[0].c, room));
   const full = [ob(0, 0, 300, 300)], o = L.areaLabel(room, '5 m²', st, M, full); a.ok(!L.blocked(o.hard, P(0, 0), full)); });
 t('style check', () => { a.throws(() => Y.check({ text: { size: 'x' } }), /Text size/); a.throws(() => Y.check({ line: { color: 'red' } }), /color/); a.equal(Y.check({ line: { thickness: '0,5' } }).line.thickness, .5); });
+t('guide lines match at both ends next to another measurement', () => { // the 84 cm above 251.4 cm case
+  const st = Y.check({ ext: { on: true, gap: 6, over: 3, length: 0 }, ends: { type: 'arrow', size: 6 }, place: { distance: 6, spacing: 6 } });
+  const near = L.linear({ a: P(0, 0), b: P(530, 0), u: P(1, 0), n: P(0, -1), level: 8, text: '251.4 cm' }, st, M, []).hard.map(h => Object.assign(L.asObstacle(h), { pad: 4, extPad: 0 }));
+  const ext = (x0, x1, level, obs) => L.linear({ a: P(x0, 0), b: P(x1, 0), u: P(1, 0), n: P(0, -1), level, text: '84 cm' }, st, M, obs).prims.filter(p => p.role === 'ext').map(p => [Math.min(p.p.y, p.q.y), Math.max(p.p.y, p.q.y)]);
+  for (const [x0, x1, level] of [[5, 182, 31], [182, 529.5, 53], [1, 300, 40], [100, 300, 40]]) {
+    const e = ext(x0, x1, level, near); a.equal(e.length, 2); a.deepEqual(e[0], e[1], 'ends differ at ' + x0); a.ok(e[0][1] - e[0][0] > level - 8 - 8, 'too short at ' + x0);
+  }
+  const step = L.linear({ a: P(0, 0), b: P(100, 30), u: P(1, 0), n: P(0, -1), level: 40, text: 'x' }, st, M, []).prims.filter(p => p.role === 'ext').map(p => Math.max(p.p.y, p.q.y));
+  a.deepEqual(step, [-6, 24], 'with nothing in the way each end still reaches its own wall');
+});

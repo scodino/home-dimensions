@@ -519,16 +519,17 @@ function span(cv, A, B, u, text, key, opt) {
 function extStart(p, u, n, from, to, obstacles) {
   var last = -Infinity, x = dot(p, u), W = 0.75;
   obstacles.forEach(function (o) {
+    var pad = (o.extPad === undefined ? o.pad : o.extPad) || 0; // guide lines may pass closer to other measurements
     o.polys.forEach(function (g) {
       var m = o.closed ? g.length : g.length - 1;
       for (var i = 0; i < m; i++) {
-        var a = g[i], b = g[(i + 1) % g.length], ax = dot(a, u) - x, bx = dot(b, u) - x, t0 = 0, t1 = 1, w = W + (o.pad || 0);
+        var a = g[i], b = g[(i + 1) % g.length], ax = dot(a, u) - x, bx = dot(b, u) - x, t0 = 0, t1 = 1, w = W + pad;
         if (Math.abs(bx - ax) < 1e-9) { if (Math.abs(ax) > w) continue; } else {
           var q = (-w - ax) / (bx - ax), r = (w - ax) / (bx - ax); t0 = Math.max(0, Math.min(q, r)); t1 = Math.min(1, Math.max(q, r)); if (t0 > t1) continue;
         }
         var ys = [t0, t1].map(function (t) { return dot(a, n) + t * dot(sub(b, a), n); });
-        if (Math.min(ys[0], ys[1]) - (o.pad || 0) > to) continue; // further out than the dimension: not in the way
-        ys.forEach(function (y) { y = Math.min(y, to); if (y > from + 0.01) last = Math.max(last, y + (o.pad || 0)); });
+        if (Math.min(ys[0], ys[1]) - pad > to) continue; // further out than the dimension: not in the way
+        ys.forEach(function (y) { y = Math.min(y, to); if (y > from + 0.01) last = Math.max(last, y + pad); });
         if (Math.min(dot(a, n), dot(b, n)) < from && Math.max(dot(a, n), dot(b, n)) > from) last = Math.max(last, from);
       }
     });
@@ -536,15 +537,26 @@ function extStart(p, u, n, from, to, obstacles) {
   var s = last > -Infinity ? Math.max(from, last + CLEAR) : from;
   return s < to - 0.5 ? s : null;
 }
-function extension(cv, p, P1, u, n, level, obstacles, name) {
-  var e = cv.st.ext, pn = dot(p, n), sg = level >= pn ? 1 : -1, N = P(n.x * sg, n.y * sg), lv = level * sg, base = pn * sg;
-  if (lv - base < 0.5) return;
-  var from = base + e.gap;
-  if (e.length > 0) from = Math.max(from, lv - e.length);
-  var at = add(P1, n, -level), s = from < lv ? extStart(P1, u, N, from, lv, obstacles) : null;
-  var A = s === null ? lv : s;
-  cv.line(add(at, N, A), add(at, N, lv + e.over), 'ext', name, false);
-  if (e.over > 0) cv.rect(add(at, N, lv + e.over / 2), e.over, cv.st.line.thickness, deg(n));
+// Draws the guide lines of one measurement. ends: [{p: measured point, at: its place on the line}]
+// When something is in the way of one, all of them stop at the same height, so the ends match.
+function extensions(cv, ends, u, n, level, obstacles) {
+  var e = cv.st.ext, stop = {};
+  var list = ends.map(function (d) {
+    var pn = dot(d.p, n), sg = level >= pn ? 1 : -1, N = P(n.x * sg, n.y * sg), lv = level * sg, from = pn * sg + e.gap;
+    if (lv - pn * sg < 0.5) return null;
+    if (e.length > 0) from = Math.max(from, lv - e.length);
+    if (from < lv) {
+      var s = extStart(d.at, u, N, from, lv, obstacles); if (s === null) s = lv;
+      if (s > from + 0.01) stop[sg] = Math.max(stop[sg] === undefined ? -Infinity : stop[sg], s);
+    }
+    return { base: add(d.at, n, -level), N: N, lv: lv, from: Math.min(from, lv), sg: sg };
+  });
+  list.forEach(function (g) {
+    if (!g) return;
+    var s = stop[g.sg] === undefined ? g.from : Math.max(g.from, stop[g.sg]);
+    cv.line(add(g.base, g.N, s), add(g.base, g.N, g.lv + e.over), 'ext', 'Extension line', false);
+    if (e.over > 0) cv.rect(add(g.base, g.N, g.lv + e.over / 2), e.over, cv.st.line.thickness, deg(n));
+  });
 }
 
 // spec: {a, b, u, n, base, level, shift, text, noExt, labelEnd}
@@ -552,7 +564,7 @@ function linear(spec, st, measure, obstacles) {
   var cv = new Canvas(st, measure), u = spec.u, n = spec.n, sh = spec.shift || 0;
   var a = add(spec.a, u, sh), b = add(spec.b, u, sh);
   var A = add(a, n, spec.level - dot(a, n)), B = add(b, n, spec.level - dot(b, n));
-  if (st.ext.on && !spec.noExt) { extension(cv, a, A, u, n, spec.level, obstacles || [], 'Extension line'); extension(cv, b, B, u, n, spec.level, obstacles || [], 'Extension line'); }
+  if (st.ext.on && !spec.noExt) extensions(cv, [{ p: a, at: A }, { p: b, at: B }], u, n, spec.level, obstacles || []);
   if (st.ticks.on) { cv.tick(A, n, st.ticks.length, 'Tick'); cv.tick(B, n, st.ticks.length, 'Tick'); }
   span(cv, A, B, u, spec.text, 'main', { labelEnd: spec.labelEnd });
   return cv;
@@ -574,8 +586,8 @@ function chain(spec, st, measure, obstacles) {
     if (shared) cv.end(p, u, false, 'End');
     var bare = st.ends.type === 'arrow' && ((j > 0 && !res[j - 1].arrows) || (j < res.length && !res[j].arrows));
     if (st.ticks.on || bare) cv.tick(p, n, Math.max(st.ticks.on ? st.ticks.length : 0, bare ? st.ends.size : 0), 'Tick');
-    if (st.ext.on && !spec.noExt) extension(cv, src[j], p, u, n, lv, obstacles || [], 'Extension line');
   });
+  if (st.ext.on && !spec.noExt) extensions(cv, at.map(function (p, j) { return { p: src[j], at: p }; }), u, n, lv, obstacles || []);
   // labels that do not fit move outwards (and sideways if needed), with a small leader line
   res.forEach(function (r, j) {
     if (r.fits) return;

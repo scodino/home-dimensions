@@ -116,7 +116,7 @@ module.exports = function (env) {
       return o.solid && (above[o.id] || (box && G.boxContains(o.box, box, 0.5))) ? Object.assign({}, o, { solid: false }) : o;
     });
     var dims = this.dims(page);
-    Object.keys(dims).forEach(function (id) { if (id !== selfId) dims[id].forEach(function (h) { var o = L.asObstacle(h); o.pad = Math.max(0, self.spacing - L.CLEAR); out.push(o); }); });
+    Object.keys(dims).forEach(function (id) { if (id !== selfId) dims[id].forEach(function (h) { var o = L.asObstacle(h); o.pad = Math.max(0, self.spacing - L.CLEAR); o.extPad = 0; out.push(o); }); });
     return out;
   };
 
