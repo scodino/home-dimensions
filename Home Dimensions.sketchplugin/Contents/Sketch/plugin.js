@@ -379,6 +379,7 @@ module.exports = function (env) {
     layer.remove();
     return g;
   }
+  function selectedLook() { var t = selectedDims(); if (t.length !== 1) fail('Select exactly one measurement first.'); return Y.check(data(t[0]).style); }
   function targets(scope) {
     var r = scope === 'selected' ? selectedDims() : scope === 'page' ? dimsOn(doc().selectedPage) : allDims(doc());
     if (!r.length) fail(scope === 'selected' ? 'Select one or more measurements first.' : scope === 'page' ? 'There are no measurements on this page.' : 'There are no measurements in this document yet.');
@@ -447,14 +448,16 @@ module.exports = function (env) {
 
     style: function (o) {
       var st = Y.check(o.style), to = o.to;
-      if (to === 'new') { setGlobal({ style: st, preset: o.preset || null }); return 'Saved. New measurements will look like this.'; }
+      function on(old) { var s = clone(st); if (o.keepSide) { s.place.side = old.place.side; s.place.rotated = old.place.rotated; } return s; } // a copied look must not move things to another side
+      if (to === 'new') { setGlobal({ style: on(currentStyle()), preset: o.preset || null }); return 'Saved. New measurements will look like this.'; }
       var list = targets(to === 'selected' ? 'selected' : 'document');
-      if (to === 'all') setGlobal({ style: st, preset: o.preset || null });
-      var r = update(doc(), list, function (d) { d.style = clone(st); });
+      if (to === 'all') setGlobal({ style: on(currentStyle()), preset: o.preset || null });
+      var r = update(doc(), list, function (d) { d.style = on(d.style); });
       return 'Style applied to ' + plural(r.count, 'measurement') + '.' + note(r);
     },
     presetSave: function (o) {
-      var n = name(o.name), p = userPresets(), had = !!p[n]; p[n] = Y.check(o.style); S.setSettingForKey('presets', p); setGlobal({ preset: n, style: p[n] });
+      var n = name(o.name), p = userPresets(), had = !!p[n]; if (had && o.isNew) fail('There is already a look called “' + n + '”. Choose another name.');
+      p[n] = Y.check(o.fromSelected ? selectedLook() : o.style); S.setSettingForKey('presets', p); if (!o.fromSelected) setGlobal({ preset: n, style: p[n] });
       return (had ? 'Updated' : 'Saved') + ' the look “' + n + '”.';
     },
     presetRename: function (o) {
@@ -469,9 +472,10 @@ module.exports = function (env) {
       return 'Deleted the look “' + o.name + '”. Measurements that use it keep their look.';
     },
     presetApply: function (o) {
-      var st = Y.BUILTIN[o.name] || userPresets()[o.name]; if (!st) fail('That look no longer exists.');
-      return A.style({ style: st, to: o.to, preset: o.name });
+      var st = o.copied ? S.sessionVariable('look') : Y.BUILTIN[o.name] || userPresets()[o.name]; if (!st) fail(o.copied ? 'Copy a look first.' : 'That look no longer exists.');
+      return A.style({ style: st, to: o.to, preset: o.copied ? null : o.name, keepSide: o.keepSide });
     },
+    lookCopy: function () { S.setSessionVariable('look', selectedLook()); return 'Copied. Now select other measurements and click “Copied look”.'; },
 
     update: function (o) { var r = update(doc(), targets(o.scope)); return 'Updated ' + plural(r.count, 'measurement') + '.' + note(r); },
     select: function () {
@@ -522,7 +526,7 @@ module.exports = function (env) {
     return out;
   }
   function state(full) {
-    var d = env.doc(), g = global(), r = { doc: !!d, style: currentStyle(), preset: g.preset === undefined ? 'Subtle' : g.preset, builtin: Object.keys(Y.BUILTIN), presets: Object.assign({}, clone(Y.BUILTIN), userPresets()), lineMode: !!S.sessionVariable('lineMode') };
+    var d = env.doc(), g = global(), r = { doc: !!d, style: currentStyle(), preset: g.preset === undefined ? 'Subtle' : g.preset, builtin: Object.keys(Y.BUILTIN), presets: Object.assign({}, clone(Y.BUILTIN), userPresets()), copied: S.sessionVariable('look') || null, lineMode: !!S.sessionVariable('lineMode') };
     if (!d) return r;
     Object.assign(r, docSettings(d));
     var sel = env.selection(), dims = selectedDims(), src = sel.filter(function (l) { return !dimOf(l); });

@@ -135,6 +135,12 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
     <label class="set"><span>Tilted objects</span><select data-s="place.rotated"><option value="true">Measure along the object</option><option value="box">Measure straight across</option></select></label>
   </div></details>
 
+  <h2>Looks</h2>
+  <p id="quickSay"></p>
+  <div class="looks" id="quick"></div>
+  <div class="row" id="quickTools" style="margin-top:9px"><button id="qCopy" class="grow">Copy this look</button><button id="qSave" class="grow">Save this look…</button></div>
+  <div class="row" id="quickName" style="margin-top:9px" hidden><input class="grow" type="text" id="qName" placeholder="Name of your look" aria-label="Name of the look to save" maxlength="60"><button id="qOk" class="main">Save</button><button id="qCancel">Cancel</button></div>
+
   <h2>Measure between two points</h2>
   <p>Turn this on, press <kbd>L</kbd> and draw a line from one point to the other. Keep this window open.</p>
   <label class="check"><input type="checkbox" id="lineMode"> Turn every line I draw into a measurement</label>
@@ -1080,17 +1086,35 @@ window.HD = __main; })();</script>
     var r = onWall(s, N.top, 100, '250 cm', [], 11);
     return '<svg aria-hidden="true" viewBox="-10 -31 120 50"><rect x="0" y="0" width="100" height="60" fill="#ece7dc" stroke="#5b554a" stroke-width="1.5"/>' + svg(r.cv.prims, s) + '</svg>';
   }
+  function names() { var own = Object.keys(st.presets).filter(function (p) { return st.builtin.indexOf(p) < 0; }); return own.concat(st.builtin); } // your own come first
+  function card(p, s, click) {
+    var b = document.createElement('button'), t = document.createElement('span'); b.innerHTML = sample(s); b.title = p; t.textContent = p; b.appendChild(t); b.addEventListener('click', click); return b;
+  }
+  // the small set on the Measure tab: one click uses a look, and it never moves a measurement to another side
+  function quick() {
+    var box = $('quick'), c = count(), key = JSON.stringify([st.presets, st.copied]), now = c > 1 ? null : c ? st.selection.style : st.style;
+    function use(o) { return function () { act('presetApply', Object.assign({ to: count() ? 'selected' : 'new', keepSide: true }, o)); }; }
+    function alike(s) { if (!now) return false; s = clone(s); s.place.side = now.place.side; s.place.rotated = now.place.rotated; return same(s, now); }
+    if (quick.key !== key) {
+      quick.key = key; box.textContent = '';
+      if (st.copied) { var b = card('Copied look', st.copied, use({ copied: true })); b.dataset.copied = 1; box.appendChild(b); }
+      names().forEach(function (p) { var b = card(p, st.presets[p], use({ name: p })); b.dataset.quick = p; box.appendChild(b); });
+    }
+    all('button', box).forEach(function (b) { b.setAttribute('aria-pressed', alike(b.dataset.copied ? st.copied : st.presets[b.dataset.quick])); b.disabled = !st.doc; });
+    $('quickSay').textContent = c ? 'Click a look to use it on ' + (c === 1 ? 'the selected measurement.' : 'the ' + c + ' selected measurements.') : 'Click a look to use it for new measurements. To copy or save a look, select a measurement that has it.';
+    if (c !== 1) $('quickName').hidden = true;
+    $('quickTools').hidden = c !== 1 || !$('quickName').hidden;
+  }
   function looks() {
-    if (!st) return; var box = $('looks'), names = Object.keys(st.presets), key = JSON.stringify(st.presets);
+    if (!st) return; quick(); var box = $('looks'), list = names(), key = JSON.stringify(st.presets);
     if (looks.key !== key) {
       looks.key = key; box.textContent = '';
-      names.forEach(function (p) {
-        var b = document.createElement('button'), t = document.createElement('span'); b.innerHTML = sample(st.presets[p]); b.dataset.look = p; b.title = p; t.textContent = p; b.appendChild(t);
-        b.addEventListener('click', function () { chosen = p; style = clone(st.presets[p]); dirty.style = !same(style, base(st)); name(null); show(); looks(); draw(); tell('“' + p + '” is shown above. Press the orange button to use it.', true); }); box.appendChild(b);
+      list.forEach(function (p) {
+        var b = card(p, st.presets[p], function () { chosen = p; style = clone(st.presets[p]); dirty.style = !same(style, base(st)); name(null); show(); looks(); draw(); tell('“' + p + '” is shown above. Press the orange button to use it.', true); }); b.dataset.look = p; box.appendChild(b);
       });
     }
     if (chosen && !st.presets[chosen]) chosen = null;
-    var hit = chosen && same(style, st.presets[chosen]) ? chosen : names.filter(function (p) { return same(style, st.presets[p]); })[0]; if (hit) chosen = hit;
+    var hit = chosen && same(style, st.presets[chosen]) ? chosen : list.filter(function (p) { return same(style, st.presets[p]); })[0]; if (hit) chosen = hit;
     all('button', box).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.look === hit); });
     var own = chosen && st.builtin.indexOf(chosen) < 0;
     $('pRename').hidden = $('pDelete').hidden = !own; $('pUpdate').hidden = !own || !!hit; $('pUpdate').textContent = own ? 'Save changes to “' + chosen + '”' : '';
@@ -1169,13 +1193,17 @@ window.HD = __main; })();</script>
   on('pDelete', function () { act('presetDelete', { name: chosen }); });
   on('pSave', function () {
     var to = $('pName').value.trim(), was = chosen, mode = naming; if (mode === 'new' && !valid(true)) return;
-    act(mode === 'rename' ? 'presetRename' : 'presetSave', mode === 'rename' ? { from: was, name: to } : { name: to, style: style }).then(function (r) { if (r && r.result.ok) { chosen = to; name(null); looks(); } });
+    act(mode === 'rename' ? 'presetRename' : 'presetSave', mode === 'rename' ? { from: was, name: to } : { name: to, style: style, isNew: true }).then(function (r) { if (r && r.result.ok) { chosen = to; name(null); looks(); } });
   });
+  on('qCopy', function () { act('lookCopy'); });
+  function saving(on) { $('quickName').hidden = !on; $('quickTools').hidden = on; if (on) { $('qName').value = ''; $('qName').focus(); } }
+  on('qSave', function () { saving(true); }); on('qCancel', function () { saving(false); });
+  on('qOk', function () { act('presetSave', { name: $('qName').value.trim(), fromSelected: true, isNew: true }).then(function (r) { if (r && r.result.ok) saving(false); }); });
   function setLabel(t) { if (one.id) { if (document.activeElement) document.activeElement.blur(); act('label', { id: one.id, key: $('labKey').value || one.x.key, text: t }); } }
   on('labSet', function () { var t = $('labText').value.trim(); if (!t) return tell('Type your text first.', false); setLabel(t); });
   on('labClear', function () { $('labText').value = ''; setLabel(''); });
   $('labKey').addEventListener('change', label);
-  [['labText', 'labSet'], ['calText', 'cal'], ['pName', 'pSave']].forEach(function (k) { $(k[0]).addEventListener('keydown', function (e) { if (e.key === 'Enter') $(k[1]).click(); }); });
+  [['labText', 'labSet'], ['calText', 'cal'], ['pName', 'pSave'], ['qName', 'qOk']].forEach(function (k) { $(k[0]).addEventListener('keydown', function (e) { if (e.key === 'Enter') $(k[1]).click(); }); });
   $('lineMode').addEventListener('change', function () { act('lineMode', { on: this.checked, beside: $('beside').checked }); });
   $('beside').addEventListener('change', function () { if ($('lineMode').checked) act('lineMode', { on: true, beside: this.checked }); });
   function poll(onNow) { if (onNow && !poll.t) poll.t = setInterval(function () { if (!busy) act('tick'); }, 500); if (!onNow && poll.t) { clearInterval(poll.t); poll.t = null; } }

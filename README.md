@@ -45,6 +45,9 @@ All use Ctrl Shift plus a letter.
 - **Width, Height, Both**: measures each selected object.
 - **Where it goes**: the side and the distance. Auto picks a free side. This is saved straight away.
 - **Tilted objects**: measure along the object, or straight across.
+- **Looks**: your saved looks come first, then the built-in ones. Click one to use it on the selected measurements. With no measurement selected, it is used for new ones. The measurement stays on the same side.
+- **Copy this look**: select one measurement and press it. Then select others and click Copied look. The copy is kept until you quit Sketch or copy another.
+- **Save this look**: keeps the look of the selected measurement under a name you choose.
 - **Turn a line into a measurement**: replaces a line you drew.
 - **Measure a line and keep it**: puts the measurement beside the line.
 - **Put it next to the line, not on top of it**: for lines you turn into measurements.
