@@ -1,8 +1,8 @@
-"sel: " + document.getElementById("sel").textContent + " | fonts " + document.querySelectorAll("#fonts option").length + " | presets " + document.querySelectorAll("#preset option").length
+"sel: " + document.getElementById("sel").textContent + " | fonts " + document.querySelectorAll("#fonts option").length + " | presets " + document.querySelectorAll("[data-look]").length
 document.querySelector("[data-act=measure]").click(), "clicked"
 "msg: " + document.getElementById("msg").textContent + " (" + document.getElementById("msg").className + ")"
 document.querySelector("[data-tab=style]").click(), "tab"
-document.getElementById("pName").value = "Test “é” <b>", document.getElementById("pSave").click(), "save preset"
-"msg: " + document.getElementById("msg").textContent + " | chosen " + document.getElementById("preset").value
+document.getElementById("pNew").click(), document.getElementById("pName").value = "Test “é” <b>", document.getElementById("pSave").click(), "save preset"
+"msg: " + document.getElementById("msg").textContent + " | chosen " + (document.querySelector("#looks [aria-pressed=true]") || {}).title
 document.getElementById("pDelete").click(), "delete preset"
 "msg: " + document.getElementById("msg").textContent

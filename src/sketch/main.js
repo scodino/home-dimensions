@@ -1,7 +1,7 @@
 // Entry point: menu commands, the window, and Sketch events.
 var sketch = require('sketch'), Settings = require('sketch/settings'), UI = require('sketch/ui');
 var makeDims = require('./dims');
-var WINDOW = 'com.homedimensions.sketch.window';
+var WINDOW = 'com.homedimensions.sketch.window2';
 
 var env = {
   sketch: sketch, Settings: Settings,
@@ -24,7 +24,7 @@ function fonts() { var a = NSFontManager.sharedFontManager().availableFontFamili
 function openWindow(context) {
   var p = panel(); if (p) { p.makeKeyAndOrderFront(null); push(); return; }
   var BrowserWindow = require('sketch-module-web-view');
-  var win = new BrowserWindow({ identifier: WINDOW, title: 'Home Dimensions', width: 392, height: 760, minWidth: 360, minHeight: 480, show: false, alwaysOnTop: true,
+  var win = new BrowserWindow({ identifier: WINDOW, title: 'Home Dimensions', width: 440, height: 800, minWidth: 380, minHeight: 480, show: false, alwaysOnTop: true,
     acceptsFirstMouse: true, minimizable: false, maximizable: false, fullscreenable: false, remembersWindowFrame: true, webPreferences: { devTools: false } });
   var web = win.webContents;
   win.once('ready-to-show', function () { win.show(); });
@@ -56,7 +56,7 @@ function onCommand(context) {
   var id = String(context.command.identifier());
   if (id === 'window') return openWindow(context);
   if (id === 'calibrate') return ask('How long is the selected line in real life?', 'For example 251, 2.51 m or 8\' 2 3/4".', '', function (v) { finish(H.act('calibrate', { text: v })); });
-  if (id === 'label') return ask('Manual label', 'This text replaces the measured size. Leave it empty to show the size again.', '', function (v) { finish(H.act('label', { text: v })); });
+  if (id === 'label') return ask('Your own text', 'This replaces the size. Leave it empty to show the real size again.', '', function (v) { finish(H.act('label', { text: v })); });
   var m = MENU[id]; if (m) finish(H.act(m[0], m[1] || {}));
 }
 function onSelection() { if (panel()) push(); }

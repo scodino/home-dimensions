@@ -31,11 +31,11 @@ function check(i) {
   return {
     text: { font: font, weight: Math.round(n(s.text.weight, 0, 12, 'Font weight')), size: n(s.text.size, 1, 1000, 'Text size'), color: color(s.text.color, 'Text color'),
       bgOn: !!s.text.bgOn, bgColor: color(s.text.bgColor, 'Background color'), prefix: String(s.text.prefix || '').slice(0, 60), suffix: String(s.text.suffix || '').slice(0, 60), position: one(s.text.position, ['above', 'center', 'below'], 'Text position') },
-    line: { color: color(s.line.color, 'Line color'), opacity: n(s.line.opacity, 0, 100, 'Opacity'), thickness: n(s.line.thickness, 0.05, 100, 'Thickness'), dashed: !!s.line.dashed, dash: n(s.line.dash, 0.1, 500, 'Dash length') },
-    ends: { type: one(s.ends.type, ['arrow', 'slash', 'dot', 'none'], 'Line ends'), size: n(s.ends.size, 0.5, 500, 'End size') },
-    ticks: { on: !!s.ticks.on, length: n(s.ticks.length, 0.5, 1000, 'Tick length') },
-    ext: { on: !!s.ext.on, gap: n(s.ext.gap, 0, 1000, 'Extension line gap'), over: n(s.ext.over, 0, 1000, 'Extension line overshoot'), length: n(s.ext.length, 0, 100000, 'Extension line length') },
-    place: { side: one(s.place.side, ['auto', 'top', 'bottom', 'left', 'right'], 'Side'), distance: n(s.place.distance, 0, 100000, 'Distance'), spacing: n(s.place.spacing, 0, 1000, 'Spacing'), rotated: one(s.place.rotated, ['true', 'box'], 'Rotated layers') }
+    line: { color: color(s.line.color, 'Line color'), opacity: n(s.line.opacity, 0, 100, 'Strength'), thickness: n(s.line.thickness, 0.05, 100, 'Thickness'), dashed: !!s.line.dashed, dash: n(s.line.dash, 0.1, 500, 'Dash length') },
+    ends: { type: one(s.ends.type, ['arrow', 'slash', 'dot', 'none'], 'Symbol'), size: n(s.ends.size, 0.5, 500, 'Symbol size') },
+    ticks: { on: !!s.ticks.on, length: n(s.ticks.length, 0.5, 1000, 'Bar length') },
+    ext: { on: !!s.ext.on, gap: n(s.ext.gap, 0, 1000, 'Space next to the wall'), over: n(s.ext.over, 0, 1000, 'Stick out past the line'), length: n(s.ext.length, 0, 100000, 'Guide line length') },
+    place: { side: one(s.place.side, ['auto', 'top', 'bottom', 'left', 'right'], 'Side'), distance: n(s.place.distance, 0, 100000, 'Distance'), spacing: n(s.place.spacing, 0, 1000, 'Space between measurements'), rotated: one(s.place.rotated, ['true', 'box'], 'Rotated layers') }
   };
 }
 module.exports = { make: make, BUILTIN: BUILTIN, check: check };

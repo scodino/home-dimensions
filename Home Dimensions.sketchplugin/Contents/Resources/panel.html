@@ -4,198 +4,274 @@
 <meta charset="utf-8">
 <title>Home Dimensions</title>
 <style>
-:root { color-scheme: light dark; --bg: #f6f6f6; --card: #fff; --ink: #1d1d1f; --soft: #66666b; --line: #d9d9dc; --accent: #b4481e; --accent-ink: #fff; --bad: #b3261e; --good: #22663a; --paper: #fbfaf7; }
-@media (prefers-color-scheme: dark) { :root { --bg: #29292b; --card: #363638; --ink: #f2f2f4; --soft: #a9a9ae; --line: #4b4b4f; --accent: #e0733f; --accent-ink: #1b1008; --bad: #ff9a90; --good: #8bd6a3; } }
+:root { color-scheme: light dark; --bg: #f5f5f6; --card: #fff; --ink: #1d1d1f; --soft: #5f5f66; --line: #d8d8dc; --accent: #b4481e; --accent-ink: #fff; --tint: #f8ebe4; --bad: #b3261e; --good: #22663a; }
+@media (prefers-color-scheme: dark) { :root { --bg: #29292b; --card: #363638; --ink: #f2f2f4; --soft: #b0b0b6; --line: #4d4d52; --accent: #e8804d; --accent-ink: #1b1008; --tint: #4a342a; --bad: #ff9a90; --good: #8bd6a3; } }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { font: 12px/1.4 -apple-system, "SF Pro Text", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; -webkit-user-select: none; cursor: default; }
-#preview { background: var(--paper); border-bottom: 1px solid var(--line); height: 158px; flex: none; padding: 8px; }
-#preview svg { width: 100%; height: 100%; display: block; }
-nav { display: flex; flex: none; border-bottom: 1px solid var(--line); background: var(--card); }
-nav button { flex: 1; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 9px 0 7px; font-weight: 500; color: var(--soft); }
-nav button[aria-selected=true] { color: var(--ink); border-color: var(--accent); }
-main { flex: 1; overflow-y: auto; padding: 12px 14px 20px; }
-section[hidden] { display: none; }
-#sel { flex: none; padding: 7px 14px; color: var(--soft); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#msg { flex: none; min-height: 34px; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--card); color: var(--good); -webkit-user-select: text; }
-#msg.bad { color: var(--bad); font-weight: 500; }
-h2 { font-size: 12px; font-weight: 600; margin: 18px 0 7px; }
-h2:first-child { margin-top: 0; }
-p { margin: 5px 0 8px; color: var(--soft); }
+body { font: 13px/1.4 -apple-system, "SF Pro Text", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; -webkit-user-select: none; cursor: default; }
+[hidden] { display: none !important; }
 button, select, input { font: inherit; color: inherit; }
-button { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; min-height: 28px; }
-button:active { filter: brightness(.92); }
+button { background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; min-height: 32px; }
+button:hover:enabled { border-color: var(--soft); }
+button:active:enabled { filter: brightness(.94); }
 button.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 button.danger { color: var(--bad); }
-button:disabled { opacity: .45; }
+button.link { border: 0; background: none; padding: 4px 0; min-height: 24px; color: var(--accent); font-weight: 500; }
+button:disabled { opacity: .4; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-input[type=text], select { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; min-height: 28px; width: 100%; min-width: 0; -webkit-user-select: text; }
-select { -webkit-appearance: none; appearance: none; padding-right: 18px; background-image: linear-gradient(45deg, transparent 50%, var(--soft) 50%), linear-gradient(135deg, var(--soft) 50%, transparent 50%); background-position: calc(100% - 11px) 12px, calc(100% - 7px) 12px; background-size: 4px 4px; background-repeat: no-repeat; }
-input.wrong { border-color: var(--bad); }
-input[type=color] { width: 32px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); flex: none; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+nav { display: flex; flex: none; border-bottom: 1px solid var(--line); background: var(--card); }
+nav button { flex: 1; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 10px 0 8px; font-weight: 500; color: var(--soft); }
+nav button[aria-selected=true] { color: var(--ink); border-color: var(--accent); font-weight: 600; }
+#sel { flex: none; padding: 8px 16px; color: var(--soft); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sel.on { color: var(--ink); font-weight: 500; }
+#stage { flex: none; border-bottom: 1px solid var(--line); background: var(--card); }
+#preview { background: #fbfaf7; height: 216px; }
+#preview svg { width: 100%; height: 100%; display: block; }
+#hint { padding: 7px 16px; min-height: 50px; color: var(--soft); border-top: 1px solid var(--line); }
+#hint b { color: var(--ink); font-weight: 600; }
+main { flex: 1; overflow-y: auto; padding: 14px 16px 20px; }
+#msg { flex: none; min-height: 37px; padding: 9px 16px; border-top: 1px solid var(--line); background: var(--card); color: var(--good); -webkit-user-select: text; }
+#msg.bad { color: var(--bad); font-weight: 500; }
+
+h2 { font-size: 14px; font-weight: 600; margin: 22px 0 3px; }
+h2:first-child { margin-top: 0; }
+p { margin: 0 0 9px; color: var(--soft); }
+p b { color: var(--ink); font-weight: 600; }
+p.warn { color: var(--bad); }
+kbd { font: inherit; font-weight: 600; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; background: var(--card); }
+.stack { display: flex; flex-direction: column; gap: 9px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .g3 { grid-template-columns: 1fr 1fr 1fr; }
 .wide { grid-column: 1 / -1; }
-.f { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.f > span { color: var(--soft); font-size: 11px; }
-.row { display: flex; gap: 7px; align-items: center; }
+.row { display: flex; gap: 8px; align-items: center; }
 .row > * { min-width: 0; }
-.row > input[type=text], .row > select { flex: 1; }
-.check { display: flex; align-items: center; gap: 6px; min-height: 28px; }
-.check input { margin: 0; accent-color: var(--accent); }
+.row > .grow { flex: 1; }
+.row > button { flex: none; }
+
+input[type=text], select { background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; min-height: 32px; width: 100%; min-width: 0; -webkit-user-select: text; }
+select { -webkit-appearance: none; appearance: none; padding-right: 22px; background-image: linear-gradient(45deg, transparent 50%, var(--soft) 50%), linear-gradient(135deg, var(--soft) 50%, transparent 50%); background-position: calc(100% - 13px) 14px, calc(100% - 9px) 14px; background-size: 4px 4px; background-repeat: no-repeat; }
+input.wrong { border-color: var(--bad); }
+input[type=color] { width: 44px; height: 32px; padding: 3px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); flex: none; }
+input[type=range] { flex: 1; min-width: 0; margin: 0; accent-color: var(--accent); }
+/* one setting: its name on the left, its control on the right */
+.set { display: grid; grid-template-columns: 116px 1fr; gap: 10px; align-items: center; min-height: 32px; }
+.set > span { line-height: 1.25; }
+.set .val { width: 56px; flex: none; text-align: right; }
+.set .hex { width: 88px; flex: none; }
+.f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.f > span { color: var(--soft); }
+.check { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.check input { margin: 0; width: 15px; height: 15px; flex: none; accent-color: var(--accent); }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--card); }
-.seg button { flex: 1; border: 0; border-radius: 0; border-left: 1px solid var(--line); background: none; padding: 4px 3px; }
+.seg button { flex: 1; min-width: 0; border: 0; border-radius: 0; border-left: 1px solid var(--line); background: none; padding: 5px 3px; }
 .seg button:first-child { border-left: 0; }
-.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.bar { position: sticky; bottom: -20px; margin: 16px -14px -20px; padding: 10px 14px; background: var(--bg); border-top: 1px solid var(--line); }
-ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--card); max-height: 210px; overflow-y: auto; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.seg svg { display: block; margin: 1px auto 2px; width: 34px; height: 14px; }
+
+svg.pic { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+svg.pic .o { stroke: var(--soft); fill: var(--soft); fill-opacity: .16; }
+svg.pic .m { stroke: var(--accent); }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 11px 4px 9px; font-weight: 600; }
+.tile svg { width: 60px; height: 42px; }
+.card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 12px; }
+.card svg { width: 54px; height: 38px; flex: none; }
+.card b { display: block; font-weight: 600; }
+.card small { display: block; font-size: 12px; color: var(--soft); }
+
+.looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.looks button { padding: 0 0 6px; overflow: hidden; }
+.looks button svg { display: block; width: 100%; height: 58px; background: #fbfaf7; margin-bottom: 5px; }
+.looks button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.looks span { display: block; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+details { border: 1px solid var(--line); border-radius: 9px; background: var(--card); margin-top: 9px; }
+summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 600; border-radius: 9px; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ''; width: 6px; height: 6px; flex: none; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); margin: 0 3px 0 1px; }
+details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+summary i { margin-left: auto; font-style: normal; font-weight: 400; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details > div { padding: 2px 12px 13px; }
+[data-tip]:hover > span:first-child { color: var(--accent); }
+
+.bar { position: sticky; bottom: -20px; margin: 16px -16px -20px; padding: 11px 16px; background: var(--bg); border-top: 1px solid var(--line); }
+ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--card); max-height: 230px; overflow-y: auto; }
 li { border-top: 1px solid var(--line); }
 li:first-child { border-top: 0; }
-li button { width: 100%; text-align: left; border: 0; background: none; border-radius: 0; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-li .empty { padding: 9px; color: var(--soft); }
-.tag { font-size: 10.5px; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; color: var(--soft); }
-.tag.warn { color: var(--bad); font-weight: 600; }
-#manual { border-left: 3px solid var(--bad); padding: 3px 0 3px 8px; color: var(--bad); margin: 6px 0; }
-#manual[hidden] { display: none; }
+li button { width: 100%; text-align: left; border: 0; background: none; border-radius: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+li button span { color: var(--soft); }
+li .empty { padding: 10px 12px; color: var(--soft); }
+li .tag { font-size: 11px; border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; }
+li .tag.warn { color: var(--bad); font-weight: 600; }
+@media (max-width: 420px) { .set { grid-template-columns: 100px 1fr; gap: 8px; } .seg button { font-size: 12px; padding: 5px 1px; } .set .val { width: 48px; } main { padding-left: 12px; padding-right: 12px; } .bar { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; } }
+@media (max-height: 700px) { #preview { height: 150px; } }
+#manual { border-left: 3px solid var(--bad); padding: 2px 0 2px 9px; color: var(--bad); }
 </style>
 </head>
 <body>
-<div id="preview" role="img" aria-label="Preview of the dimension style"></div>
 <nav role="tablist">
   <button role="tab" data-tab="measure" aria-selected="true">Measure</button>
-  <button role="tab" data-tab="style">Style</button>
-  <button role="tab" data-tab="units">Units</button>
-  <button role="tab" data-tab="manage">Manage</button>
+  <button role="tab" data-tab="style" aria-selected="false">Style</button>
+  <button role="tab" data-tab="units" aria-selected="false">Units</button>
+  <button role="tab" data-tab="manage" aria-selected="false">Edit</button>
 </nav>
 <div id="sel">Loading…</div>
+<div id="stage" hidden>
+  <div id="preview" role="img" aria-label="Close-up preview of a measurement"></div>
+  <div id="hint"></div>
+</div>
 <main>
 <section id="measure">
-  <h2>Selected layers</h2>
+  <h2>Measure what you selected</h2>
+  <p>Click a wall, a room or a sofa in your drawing. Then choose:</p>
   <div class="grid g3">
-    <button class="main" data-act="measure" data-p='{"what":"width"}'>Width</button>
-    <button class="main" data-act="measure" data-p='{"what":"height"}'>Height</button>
-    <button class="main" data-act="measure" data-p='{"what":"both"}'>Both</button>
+    <button class="tile" data-i="width" data-act="measure" data-p='{"what":"width"}'>Width</button>
+    <button class="tile" data-i="height" data-act="measure" data-p='{"what":"height"}'>Height</button>
+    <button class="tile" data-i="both" data-act="measure" data-p='{"what":"both"}'>Both</button>
   </div>
-  <div class="grid" style="margin-top:7px">
-    <label class="f"><span>Side</span><select data-s="place.side"><option value="auto">Automatic</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label>
-    <label class="f"><span>Distance (pt)</span><input type="text" data-s="place.distance"></label>
-    <label class="f wide"><span>Rotated layers</span><select data-s="place.rotated"><option value="true">Measure the true length, along the layer</option><option value="box">Measure the outer box, straight up and across</option></select></label>
+  <details id="where"><summary>Where it goes <i data-sum="place"></i></summary><div class="stack">
+    <div class="set" data-tip="Which side of the object the measurement goes on. Auto picks a free side for you."><span>Side</span><div class="seg" data-g="place.side"><button data-v="auto">Auto</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+    <div data-num="place.distance" data-name="Distance from the object" data-range="0 80 1" data-h="distance" data-tip="The space between the object and the measurement."></div>
+    <label class="set"><span>Tilted objects</span><select data-s="place.rotated"><option value="true">Measure along the object</option><option value="box">Measure straight across</option></select></label>
+  </div></details>
+
+  <h2>Measure between two points</h2>
+  <p>Turn this on, press <kbd>L</kbd> and draw a line from one point to the other. Keep this window open.</p>
+  <label class="check"><input type="checkbox" id="lineMode"> Turn every line I draw into a measurement</label>
+  <label class="check"><input type="checkbox" id="beside"> Put it next to the line, not on top of it</label>
+  <div class="stack" style="margin-top:7px">
+    <button class="card" id="convert" data-i="convert"><span><b>Turn a line into a measurement</b><small>Select a line you drew. It gets replaced.</small></span></button>
+    <button class="card" data-act="length" data-i="length"><span><b>Measure a line and keep it</b><small>Select a line. The measurement goes beside it.</small></span></button>
   </div>
-  <h2>Any two points, any angle</h2>
-  <p>Press <b>L</b> in Sketch and draw a line between the two points. Sketch snaps to corners, edges and midpoints. Hold Shift to lock the angle.</p>
-  <label class="check"><input type="checkbox" id="lineMode"> Turn every new line into a dimension</label>
-  <label class="check"><input type="checkbox" id="beside"> Place it beside the line, not on it</label>
-  <div class="grid"><button id="convert">Convert selected lines</button><button data-act="length">Measure line, keep it</button></div>
-  <h2>Gap, chain and area</h2>
-  <div class="grid">
-    <button data-act="gap">Gap between 2 layers</button>
-    <button data-act="area">Room area</button>
-    <button id="chain">Chain along a wall</button>
-    <select id="chainAxis" aria-label="Chain direction"><option value="auto">Direction: automatic</option><option value="h">Direction: across</option><option value="v">Direction: down</option></select>
+
+  <h2>More ways to measure</h2>
+  <div class="stack" style="margin-top:7px">
+    <button class="card" data-act="gap" data-i="gap"><span><b>Space between two objects</b><small>Select exactly 2, like a sofa and a table.</small></span></button>
+    <button class="card" id="chain" data-i="chain"><span><b>A wall, piece by piece</b><small>Select the walls, doors and windows along one side. You get each size and the total.</small></span></button>
+    <label class="set"><span>Direction of the pieces</span><select id="chainAxis"><option value="auto">Work it out for me</option><option value="h">Left to right</option><option value="v">Top to bottom</option></select></label>
+    <button class="card" data-act="area" data-i="area"><span><b>Room area</b><small>Select the shape of the room. L-shapes work too.</small></span></button>
   </div>
-  <p>For a chain, select all walls, doors and windows along one side. The total is added for you.</p>
 </section>
 
 <section id="style" hidden>
-  <h2>Preset</h2>
-  <div class="row"><select id="preset" aria-label="Preset"></select><button id="pApply">Load</button></div>
-  <div class="row" style="margin-top:7px"><input type="text" id="pName" placeholder="Preset name" aria-label="Preset name" maxlength="60"><button id="pSave">Save</button><button id="pRename">Rename</button><button id="pDelete" class="danger">Delete</button></div>
-  <h2>Text</h2>
-  <div class="grid">
-    <label class="f wide"><span>Font</span><input type="text" data-s="text.font" list="fonts"><datalist id="fonts"></datalist></label>
-    <label class="f"><span>Weight</span><select data-s="text.weight" data-n><option value="2">Thin</option><option value="3">Light</option><option value="5">Regular</option><option value="6">Medium</option><option value="8">Semibold</option><option value="9">Bold</option><option value="11">Black</option></select></label>
-    <label class="f"><span>Size (pt)</span><input type="text" data-s="text.size"></label>
-    <div class="f"><span>Color</span><div class="row"><input type="color" data-c="text.color" aria-label="Pick text color"><input type="text" data-s="text.color" aria-label="Text color"></div></div>
-    <label class="f"><span>Position</span><select data-s="text.position"><option value="above">Above the line</option><option value="center">Centered in the line</option><option value="below">Below the line</option></select></label>
-    <label class="check"><input type="checkbox" data-s="text.bgOn"> Background</label>
-    <div class="row"><input type="color" data-c="text.bgColor" aria-label="Pick background color"><input type="text" data-s="text.bgColor" aria-label="Background color"></div>
-    <label class="f"><span>Text before</span><input type="text" data-s="text.prefix"></label>
-    <label class="f"><span>Text after</span><input type="text" data-s="text.suffix"></label>
+  <p id="showing"></p>
+  <h2 style="margin-top:0">Pick a look</h2>
+  <div class="looks" id="looks" style="margin-top:7px"></div>
+  <div class="row" id="lookTools" style="margin-top:5px;gap:16px;flex-wrap:wrap">
+    <button class="link" id="pNew">Save as a new look…</button><button class="link" id="pUpdate">Save changes</button><button class="link" id="pRename">Rename…</button><button class="link danger" id="pDelete">Delete</button>
   </div>
-  <h2>Line</h2>
-  <div class="grid">
-    <div class="f"><span>Color</span><div class="row"><input type="color" data-c="line.color" aria-label="Pick line color"><input type="text" data-s="line.color" aria-label="Line color"></div></div>
-    <label class="f"><span>Opacity (%)</span><input type="text" data-s="line.opacity"></label>
-    <label class="f"><span>Thickness (pt)</span><input type="text" data-s="line.thickness"></label>
-    <span></span>
-    <label class="check"><input type="checkbox" data-s="line.dashed"> Dashed</label>
-    <label class="f"><span>Dash length (pt)</span><input type="text" data-s="line.dash"></label>
-  </div>
-  <h2>Ends and ticks</h2>
-  <div class="grid">
-    <label class="f"><span>Ends</span><select data-s="ends.type"><option value="arrow">Arrow</option><option value="slash">Slash</option><option value="dot">Dot</option><option value="none">None</option></select></label>
-    <label class="f"><span>End size (pt)</span><input type="text" data-s="ends.size"></label>
-    <label class="check"><input type="checkbox" data-s="ticks.on"> End ticks</label>
-    <label class="f"><span>Tick length (pt)</span><input type="text" data-s="ticks.length"></label>
-  </div>
-  <h2>Extension lines</h2>
-  <div class="grid">
-    <label class="check"><input type="checkbox" data-s="ext.on"> Show extension lines</label>
-    <label class="f"><span>Length (0 = reach the wall)</span><input type="text" data-s="ext.length"></label>
-    <label class="f"><span>Gap from the wall (pt)</span><input type="text" data-s="ext.gap"></label>
-    <label class="f"><span>Past the line (pt)</span><input type="text" data-s="ext.over"></label>
-  </div>
-  <h2>Placement</h2>
-  <div class="grid">
-    <label class="f"><span>Side</span><select data-s="place.side"><option value="auto">Automatic</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label>
-    <label class="f"><span>Distance (pt)</span><input type="text" data-s="place.distance"></label>
-    <label class="f wide"><span>Space between dimensions (pt)</span><input type="text" data-s="place.spacing"></label>
-  </div>
+  <div class="row" id="nameRow" hidden><input class="grow" type="text" id="pName" placeholder="Name of your look" aria-label="Name of your look" maxlength="60"><button id="pSave" class="main">Save</button><button id="pCancel">Cancel</button></div>
+
+  <h2>Change the details</h2>
+  <details data-one><summary>Number <i data-sum="text"></i></summary><div class="stack">
+    <label class="set" data-h="text" data-tip="The typeface of the number."><span>Font</span><select data-s="text.font" id="fonts"></select></label>
+    <div data-num="text.size" data-name="Size" data-range="4 40 0.5" data-h="text" data-tip="How big the number is."></div>
+    <label class="set" data-h="text" data-tip="How bold the number is."><span>Boldness</span><select data-s="text.weight" data-n><option value="2">Very thin</option><option value="3">Light</option><option value="5">Normal</option><option value="6">Medium</option><option value="8">Semi bold</option><option value="9">Bold</option><option value="11">Extra bold</option></select></label>
+    <div data-color="text.color" data-name="Color" data-tip="The color of the number."></div>
+    <div class="set" data-h="text" data-tip="Where the number sits: above the line, in the middle of it, or below it."><span>Place</span><div class="seg" data-g="text.position"><button data-v="above">Above</button><button data-v="center">In the line</button><button data-v="below">Below</button></div></div>
+    <label class="check" data-tip="Puts a colored box behind the number, so it stays readable on top of a drawing."><input type="checkbox" data-s="text.bgOn"> <span>Color behind the number</span></label>
+    <div data-if="text.bgOn" data-color="text.bgColor" data-name="Color behind" data-tip="The color of the box behind the number."></div>
+    <label class="set" data-h="text" data-tip="Words shown before every number. For example: approx."><span>Words before</span><input type="text" data-s="text.prefix" placeholder="None"></label>
+    <label class="set" data-h="text" data-tip="Words shown after every number."><span>Words after</span><input type="text" data-s="text.suffix" placeholder="None"></label>
+  </div></details>
+
+  <details data-one><summary>Line <i data-sum="line"></i></summary><div class="stack">
+    <div data-color="line.color" data-name="Color" data-tip="The color of the line, its ends and the guide lines."></div>
+    <div data-num="line.thickness" data-name="Thickness" data-range="0.25 6 0.25" data-tip="How thick the lines are."></div>
+    <div data-num="line.opacity" data-name="Strength" data-range="0 100 5" data-tip="100 is solid. Lower numbers make the lines fade."></div>
+    <label class="check" data-h="line" data-tip="Draws the main line as small dashes."><input type="checkbox" data-s="line.dashed"> <span>Dashed line</span></label>
+    <div data-if="line.dashed" data-num="line.dash" data-name="Dash length" data-range="1 20 0.5" data-h="line" data-tip="How long each dash is."></div>
+  </div></details>
+
+  <details data-one><summary>Ends of the line <i data-sum="ends"></i></summary><div class="stack">
+    <div class="set" data-h="ends" data-tip="The symbol at both ends of the line."><span>Symbol</span><div class="seg" data-g="ends.type"><button data-v="arrow" data-i="eArrow">Arrow</button><button data-v="slash" data-i="eSlash">Slash</button><button data-v="dot" data-i="eDot">Dot</button><button data-v="none" data-i="eNone">None</button></div></div>
+    <div data-if="ends" data-num="ends.size" data-name="Symbol size" data-range="1 30 0.5" data-h="ends" data-tip="How big the arrow, slash or dot is."></div>
+    <label class="check" data-h="ticks" data-tip="A short bar across each end of the line. It marks exactly where the measurement starts and stops."><input type="checkbox" data-s="ticks.on"> <span>Short bar at each end</span></label>
+    <div data-if="ticks.on" data-num="ticks.length" data-name="Bar length" data-range="1 40 0.5" data-h="ticks" data-tip="How long the short bars are. They are always centered on the line."></div>
+  </div></details>
+
+  <details data-one><summary>Guide lines to the wall <i data-sum="ext"></i></summary><div class="stack">
+    <label class="check" data-h="ext" data-tip="Thin lines from the wall to the measurement. They show which part is being measured."><input type="checkbox" data-s="ext.on"> <span>Show guide lines</span></label>
+    <div class="stack" data-if="ext.on">
+      <label class="check" data-h="ext" data-tip="On: they go all the way to the wall. Off: you choose a short length."><input type="checkbox" id="reach"> <span>Reach all the way to the wall</span></label>
+      <div data-if="short" data-num="ext.length" data-name="Length" data-range="1 60 1" data-h="ext" data-tip="How long the guide lines are, counted from the measurement toward the wall."></div>
+      <div data-num="ext.gap" data-name="Space next to the wall" data-range="0 30 0.5" data-h="gap" data-tip="A small empty space, so the guide lines do not touch the wall."></div>
+      <div data-num="ext.over" data-name="Stick out past the line" data-range="0 30 0.5" data-h="over" data-tip="How far the guide lines continue beyond the measurement line."></div>
+      <p class="warn" data-if="squeezed" style="margin:0">There is no room for the guide lines. Make “Space next to the wall” smaller, or move the measurement further away under “Position”.</p>
+    </div>
+  </div></details>
+
+  <details data-one><summary>Position <i data-sum="place"></i></summary><div class="stack">
+    <div class="set" data-tip="Which side of the object the measurement goes on. Auto picks a free side for you."><span>Side</span><div class="seg" data-g="place.side"><button data-v="auto">Auto</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+    <div data-num="place.distance" data-name="Distance from the wall" data-range="0 80 1" data-h="distance" data-tip="The space between the wall and the measurement line."></div>
+    <div data-num="place.spacing" data-name="Space between measurements" data-range="0 40 1" data-h="spacing" data-tip="When two measurements sit on the same side, this is the space between them."></div>
+  </div></details>
+
   <div class="bar">
-    <div class="seg" id="to"><button data-v="new" aria-pressed="true">New ones only</button><button data-v="selected" aria-pressed="false">Selected</button><button data-v="all" aria-pressed="false">All + new</button></div>
-    <div class="grid" style="margin-top:7px"><button id="sRevert">Undo edits</button><button id="sApply" class="main">Apply style</button></div>
+    <div class="row" style="margin-bottom:8px"><span style="flex:none">Use it for</span><div class="seg grow" id="to"><button data-v="selected">Selected</button><button data-v="all">All</button><button data-v="new">Only new ones</button></div></div>
+    <div class="row"><button id="sRevert">Cancel changes</button><button id="sApply" class="main grow">Apply</button></div>
   </div>
 </section>
 
 <section id="units" hidden>
-  <h2>Scale of this document</h2>
-  <div class="row"><span style="white-space:nowrap">1 point =</span><input type="text" data-u="scale.value" aria-label="Scale value"><select data-u="scale.unit" aria-label="Scale unit"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
-  <h2>Calibrate from a known length</h2>
-  <p>Draw a line over a wall you know. Select it and type its real length.</p>
-  <div class="row"><input type="text" id="calText" placeholder="251, 2.51 m or 8' 2 3/4&quot;" aria-label="Real length"><button id="cal">Set scale</button></div>
-  <h2>Labels</h2>
-  <div class="grid">
-    <label class="f"><span>Show in</span><select data-u="units.unit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option><option value="ft">ft</option><option value="ftin">feet and inches</option></select></label>
-    <label class="f"><span>Decimals</span><select data-u="units.decimals" data-n><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-    <label class="f"><span>Round to nearest (0 = off)</span><input type="text" data-u="units.roundTo"></label>
-    <label class="f"><span>Rounding</span><select data-u="units.roundMode"><option value="nearest">Nearest</option><option value="up">Always up</option><option value="down">Always down</option></select></label>
-    <label class="f"><span>Decimal sign</span><select data-u="units.separator"><option value=".">Point (2.51)</option><option value=",">Comma (2,51)</option></select></label>
-    <label class="f"><span>Inch fractions</span><select data-u="units.fraction" data-n><option value="1">Whole inches</option><option value="2">1/2</option><option value="4">1/4</option><option value="8">1/8</option><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option></select></label>
-    <label class="check"><input type="checkbox" data-u="units.showUnit"> Show the unit</label>
-    <label class="check"><input type="checkbox" data-u="units.keepZeros"> Keep zeros (2.50)</label>
+  <h2>How big is your drawing in real life?</h2>
+  <p>Every size is worked out from this.</p>
+  <div class="row"><span style="flex:none">1 point in Sketch =</span><input class="grow" type="text" data-u="scale.value" aria-label="Real size of 1 point"><select class="grow" data-u="scale.unit" aria-label="Unit of the real size"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
+  <h2>Not sure? Use a wall you know</h2>
+  <p>Draw a line over that wall and select the line. Then type how long the wall really is.</p>
+  <div class="row"><input class="grow" type="text" id="calText" placeholder="251, 2.51 m or 8' 2 3/4&quot;" aria-label="Real length of the wall"><button id="cal">Set for me</button></div>
+
+  <h2>How sizes are written</h2>
+  <div class="stack" style="margin-top:7px">
+    <label class="set"><span>Show sizes in</span><select data-u="units.unit"><option value="mm">Millimeters (mm)</option><option value="cm">Centimeters (cm)</option><option value="m">Meters (m)</option><option value="in">Inches (in)</option><option value="ft">Feet (ft)</option><option value="ftin">Feet and inches (8' 2")</option></select></label>
+    <label class="set" data-if="decimals" data-tip="The most digits shown after the decimal point."><span>Digits after the point</span><select data-u="units.decimals" data-n><option value="0">None (3)</option><option value="1">1 (2.5)</option><option value="2">2 (2.51)</option><option value="3">3 (2.513)</option><option value="4">4 (2.5134)</option></select></label>
+    <label class="set" data-if="ftin" data-tip="The smallest part of an inch that is shown."><span>Parts of an inch</span><select data-u="units.fraction" data-n><option value="1">Whole inches only</option><option value="2">Down to 1/2</option><option value="4">Down to 1/4</option><option value="8">Down to 1/8</option><option value="16">Down to 1/16</option><option value="32">Down to 1/32</option><option value="64">Down to 1/64</option></select></label>
+    <label class="check"><input type="checkbox" data-u="units.showUnit"> <span>Write the unit after the number</span></label>
+    <label class="check"><input type="checkbox" data-u="units.dual"> <span>Show a second unit too, like 251 cm / 8' 2"</span></label>
+    <div class="stack" data-if="units.dual">
+      <label class="set"><span>Second unit</span><select data-u="units.dualUnit"><option value="mm">Millimeters (mm)</option><option value="cm">Centimeters (cm)</option><option value="m">Meters (m)</option><option value="in">Inches (in)</option><option value="ft">Feet (ft)</option><option value="ftin">Feet and inches (8' 2")</option></select></label>
+      <label class="set" data-if="dualDecimals"><span>Its digits after the point</span><select data-u="units.dualDecimals" data-n><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    </div>
   </div>
-  <h2>Second unit</h2>
-  <label class="check"><input type="checkbox" data-u="units.dual"> Also show a second unit</label>
-  <div class="grid">
-    <label class="f"><span>Second unit</span><select data-u="units.dualUnit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option><option value="ft">ft</option><option value="ftin">feet and inches</option></select></label>
-    <label class="f"><span>Its decimals</span><select data-u="units.dualDecimals" data-n><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-  </div>
-  <h2>Area</h2>
-  <div class="grid">
-    <label class="f"><span>Area unit</span><select data-u="units.areaUnit"><option value="auto">Automatic (m² or ft²)</option><option value="m2">m²</option><option value="ft2">ft²</option><option value="cm2">cm²</option><option value="in2">in²</option></select></label>
-    <label class="f"><span>Area decimals</span><select data-u="units.areaDecimals" data-n><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
-  </div>
-  <div class="bar"><div class="grid"><button id="uDefault">Use for new documents</button><button id="uApply" class="main">Apply to document</button></div></div>
+  <details id="moreUnits"><summary>Rounding and room area</summary><div class="stack">
+    <label class="set" data-tip="Type 5 to round every size to the nearest 5. Type 0 to turn this off."><span>Round to steps of</span><input type="text" data-u="units.roundTo"></label>
+    <label class="set" data-tip="Normal: 2.4 becomes 2 and 2.6 becomes 3. The others always go one way."><span>Rounding</span><select data-u="units.roundMode"><option value="nearest">Normal</option><option value="up">Always up</option><option value="down">Always down</option></select></label>
+    <label class="set"><span>Decimal sign</span><select data-u="units.separator"><option value=".">Point (2.51)</option><option value=",">Comma (2,51)</option></select></label>
+    <label class="check"><input type="checkbox" data-u="units.keepZeros"> <span>Keep zeros at the end, like 2.50</span></label>
+    <label class="set"><span>Room area in</span><select data-u="units.areaUnit"><option value="auto">Automatic (m² or ft²)</option><option value="m2">Square meters (m²)</option><option value="ft2">Square feet (ft²)</option><option value="cm2">Square centimeters (cm²)</option><option value="in2">Square inches (in²)</option></select></label>
+    <label class="set"><span>Area digits after the point</span><select data-u="units.areaDecimals" data-n><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+  </div></details>
+  <div class="bar"><div class="row"><button id="uDefault">Use for new documents</button><button id="uApply" class="main grow">Apply to this document</button></div></div>
 </section>
 
 <section id="manage" hidden>
-  <h2>Act on</h2>
-  <div class="seg" id="scope"><button data-v="selected" aria-pressed="true">Selected</button><button data-v="page" aria-pressed="false">This page</button><button data-v="document" aria-pressed="false">Whole document</button></div>
-  <div class="grid" style="margin-top:8px">
-    <button class="main wide" data-scoped="update">Update after changes</button>
-    <button data-scoped="show">Show</button><button data-scoped="hide">Hide</button>
-    <button data-scoped="lock">Lock</button><button data-scoped="unlock">Unlock</button>
-    <button data-scoped="resetPosition">Reset position</button><button data-scoped="remove" class="danger">Remove</button>
-    <button data-act="select" class="wide">Select all on this page</button>
+  <h2>Did you change your drawing?</h2>
+  <p>Measurements do not change by themselves. Press this after you move or resize something.</p>
+  <button class="main" id="updateAll" style="width:100%">Update all measurements</button>
+
+  <h2>The selected measurement</h2>
+  <p id="oneNone">Click one measurement in your drawing, or in the list below.</p>
+  <div id="one" class="stack" hidden>
+    <div class="stack" id="oneText">
+      <select id="labKey" aria-label="Which number" hidden></select>
+      <div class="row"><input class="grow" type="text" id="labText" placeholder="Your own text" aria-label="Your own text"><button id="labSet">Use my text</button><button id="labClear">Real size</button></div>
+      <div id="manual" hidden></div>
+    </div>
+    <div class="set"><span>Move it to</span><div class="seg" id="side"><button data-v="auto">Auto</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
   </div>
-  <h2>Selected dimension</h2>
-  <div id="one">
-    <div class="row"><select id="labKey" aria-label="Which label" hidden></select><input type="text" id="labText" placeholder="Manual label" aria-label="Manual label"><button id="labSet">Set</button><button id="labClear">Use size</button></div>
-    <div id="manual" hidden></div>
-    <div class="f" style="margin-top:7px"><span>Move to</span><div class="seg" id="side"><button data-v="auto">Auto</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
-  </div>
+
   <h2 id="listTitle">On this page</h2>
-  <ul id="list"></ul>
+  <ul id="list" style="margin-top:7px"></ul>
+  <button class="link" data-act="select">Select all on this page</button>
+
+  <h2>Hide, lock or remove measurements</h2>
+  <div class="row" style="margin:7px 0 9px"><span style="flex:none">Do it to</span><div class="seg grow" id="scope"><button data-v="selected" aria-pressed="true">Selected</button><button data-v="page" aria-pressed="false">This page</button><button data-v="document" aria-pressed="false">All pages</button></div></div>
+  <div class="grid">
+    <button data-scoped="hide">Hide</button><button data-scoped="show">Show again</button>
+    <button data-scoped="lock">Lock</button><button data-scoped="unlock">Unlock</button>
+    <button data-scoped="update">Update sizes</button><button data-scoped="resetPosition">Put back in place</button>
+    <button data-scoped="remove" class="danger wide">Remove</button>
+  </div>
 </section>
 </main>
 <div id="msg" role="status" aria-live="polite"></div>
@@ -782,11 +858,11 @@ function check(i) {
   return {
     text: { font: font, weight: Math.round(n(s.text.weight, 0, 12, 'Font weight')), size: n(s.text.size, 1, 1000, 'Text size'), color: color(s.text.color, 'Text color'),
       bgOn: !!s.text.bgOn, bgColor: color(s.text.bgColor, 'Background color'), prefix: String(s.text.prefix || '').slice(0, 60), suffix: String(s.text.suffix || '').slice(0, 60), position: one(s.text.position, ['above', 'center', 'below'], 'Text position') },
-    line: { color: color(s.line.color, 'Line color'), opacity: n(s.line.opacity, 0, 100, 'Opacity'), thickness: n(s.line.thickness, 0.05, 100, 'Thickness'), dashed: !!s.line.dashed, dash: n(s.line.dash, 0.1, 500, 'Dash length') },
-    ends: { type: one(s.ends.type, ['arrow', 'slash', 'dot', 'none'], 'Line ends'), size: n(s.ends.size, 0.5, 500, 'End size') },
-    ticks: { on: !!s.ticks.on, length: n(s.ticks.length, 0.5, 1000, 'Tick length') },
-    ext: { on: !!s.ext.on, gap: n(s.ext.gap, 0, 1000, 'Extension line gap'), over: n(s.ext.over, 0, 1000, 'Extension line overshoot'), length: n(s.ext.length, 0, 100000, 'Extension line length') },
-    place: { side: one(s.place.side, ['auto', 'top', 'bottom', 'left', 'right'], 'Side'), distance: n(s.place.distance, 0, 100000, 'Distance'), spacing: n(s.place.spacing, 0, 1000, 'Spacing'), rotated: one(s.place.rotated, ['true', 'box'], 'Rotated layers') }
+    line: { color: color(s.line.color, 'Line color'), opacity: n(s.line.opacity, 0, 100, 'Strength'), thickness: n(s.line.thickness, 0.05, 100, 'Thickness'), dashed: !!s.line.dashed, dash: n(s.line.dash, 0.1, 500, 'Dash length') },
+    ends: { type: one(s.ends.type, ['arrow', 'slash', 'dot', 'none'], 'Symbol'), size: n(s.ends.size, 0.5, 500, 'Symbol size') },
+    ticks: { on: !!s.ticks.on, length: n(s.ticks.length, 0.5, 1000, 'Bar length') },
+    ext: { on: !!s.ext.on, gap: n(s.ext.gap, 0, 1000, 'Space next to the wall'), over: n(s.ext.over, 0, 1000, 'Stick out past the line'), length: n(s.ext.length, 0, 100000, 'Guide line length') },
+    place: { side: one(s.place.side, ['auto', 'top', 'bottom', 'left', 'right'], 'Side'), distance: n(s.place.distance, 0, 100000, 'Distance'), spacing: n(s.place.spacing, 0, 1000, 'Space between measurements'), rotated: one(s.place.rotated, ['true', 'box'], 'Rotated layers') }
   };
 }
 module.exports = { make: make, BUILTIN: BUILTIN, check: check };
@@ -818,147 +894,283 @@ window.HD = __main; })();</script>
 (function () {
   var U = HD.units, L = HD.layout, Y = HD.style, G = HD.geometry, svg = HD.svg, P = G.P;
   var $ = function (id) { return document.getElementById(id); }, all = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
-  var st = null, style = Y.make(), scale = Object.assign({}, U.DEFAULT_SCALE), units = Object.assign({}, U.DEFAULT_UNITS), tab = 'measure', dirty = { style: false, units: false }, busy = false, timer = null;
-  var model = { style: function () { return style; }, scale: function () { return scale; }, units: function () { return units; } };
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var st = null, style = Y.make(), scale = Object.assign({}, U.DEFAULT_SCALE), units = Object.assign({}, U.DEFAULT_UNITS), tab = 'measure', dirty = { style: false, units: false }, busy = null, last = Promise.resolve(), timer = null;
+
+  // ---- pictures ----
+  function two(x1, y1, x2, y2) { // a line with an arrow at both ends
+    var h = y1 === y2, a = 3;
+    return '<path class="m" d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + (h ? 'M' + (x1 + a) + ' ' + (y1 - a) + 'l-3 3 3 3M' + (x2 - a) + ' ' + (y1 - a) + 'l3 3-3 3' : 'M' + (x1 - a) + ' ' + (y1 + a) + 'l3-3 3 3M' + (x1 - a) + ' ' + (y2 - a) + 'l3 3 3-3') + '"/>';
+  }
+  function box(x, y, w, h) { return '<rect class="o" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>'; }
+  var PIC = {
+    width: box(10, 16, 40, 20) + two(10, 8, 50, 8), height: box(18, 6, 34, 30) + two(9, 6, 9, 36), both: box(18, 16, 34, 20) + two(18, 8, 52, 8) + two(9, 16, 9, 36),
+    convert: '<path class="o" d="M8 33L52 33"/>' + two(8, 14, 52, 14) + '<path d="M30 28v-8m-3 3l3-3 3 3"/>',
+    length: '<path class="o" d="M8 30L52 30"/>' + two(8, 18, 52, 18), gap: box(5, 9, 15, 24) + box(40, 9, 15, 24) + two(22, 21, 38, 21),
+    chain: box(6, 26, 48, 9) + '<path class="m" d="M6 17H54M6 13v8M20 13v8M36 13v8M54 13v8M6 6H54M6 3v6M54 3v6"/>',
+    area: '<path class="o" d="M9 5H51V22H31V37H9Z"/><path class="m" d="M15 18l3-3m-3 9l12-12m-12 18l18-18M22 29l5-5M33 18l6-6"/>',
+    eArrow: '<path d="M2 7H31"/><path d="M33 7l-8-4v8z" fill="currentColor"/>', eSlash: '<path d="M2 7H31M25 13L33 1"/>', eDot: '<path d="M2 7H28"/><circle cx="29" cy="7" r="3" fill="currentColor"/>', eNone: '<path d="M2 7H32"/>'
+  };
+  all('[data-i]').forEach(function (b) { var e = /^e[A-Z]/.test(b.dataset.i); b.insertAdjacentHTML('afterbegin', '<svg class="pic" aria-hidden="true" viewBox="0 0 ' + (e ? '34 14' : '60 42') + '">' + PIC[b.dataset.i] + '</svg>'); });
+
+  // ---- building the repeated controls ----
+  all('[data-num]').forEach(function (d) {
+    var r = d.dataset.range.split(' '), k = d.dataset.num, n = d.dataset.name; d.classList.add('set');
+    d.innerHTML = '<span>' + n + '</span><div class="row"><input type="range" tabindex="-1" aria-hidden="true" data-r="' + k + '" min="' + r[0] + '" max="' + r[1] + '" step="' + r[2] + '"><input class="val" type="text" data-s="' + k + '" aria-label="' + n + '"></div>';
+  });
+  all('[data-color]').forEach(function (d) {
+    var k = d.dataset.color, n = d.dataset.name; d.classList.add('set');
+    d.innerHTML = '<span>' + n + '</span><div class="row"><input type="color" data-c="' + k + '" aria-label="' + n + '"><input class="hex" type="text" data-s="' + k + '" aria-label="' + n + ' code"></div>';
+  });
 
   // ---- talking to Sketch ----
   function call() { return Promise.resolve(window.postMessage.apply(window, arguments)).then(function (r) { r = r && r[0]; return typeof r === 'string' ? JSON.parse(r) : r; }); }
   function tell(text, ok) { $('msg').textContent = text || ''; $('msg').className = ok ? '' : 'bad'; }
   function act(name, payload) {
-    if (busy) return Promise.resolve(); busy = true;
-    return call('act', name, JSON.stringify(payload || {}), tab === 'manage').then(function (r) {
-      busy = false; if (!r || r.idle) return r;
-      // a style applied only to the selection is not the saved one, so the form must hold on to it
-      if (r.result.ok && (name === 'presetSave' || name === 'style' && !payload.quick && payload.to !== 'selected')) dirty.style = false;
+    if (busy === 'tick' && name !== 'tick') return last.then(function () { return act(name, payload); }); // never lose a click to the background check
+    if (busy) return Promise.resolve();
+    busy = name;
+    return last = call('act', name, JSON.stringify(payload || {}), tab === 'manage').then(function (r) {
+      busy = null; if (!r || r.idle) return r;
+      // still unsaved if what the form would load now is something else
+      if (r.result.ok && (name === 'presetSave' || name === 'style' && !payload.quick)) dirty.style = !same(style, base(r.state));
       if (r.result.ok && (name === 'units' || name === 'calibrate')) dirty.units = false;
       if (r.result.message) tell(r.result.message, r.result.ok);
       apply(r.state); return r;
-    }, function (e) { busy = false; tell('Sketch did not answer. Close this window and open it again. ' + (e && e.message || ''), false); });
+    }, function (e) { busy = null; tell('Sketch did not answer. Close this window and open it again. ' + (e && e.message || ''), false); });
   }
   function refresh() { return call('state', tab === 'manage').then(apply, function () {}); }
 
   // ---- forms ----
-  function ref(path) { var p = path.split('.'); return { o: p.length === 3 ? null : p[0] === 'scale' ? scale : p[0] === 'units' ? units : style[p[0]], k: p[1] }; }
-  function show(root) {
-    all('[data-s],[data-u]', root).forEach(function (e) {
+  // the Style tab shows the selected measurement, or else the look that new ones get
+  function base(s) { return tab === 'style' && s.selection && s.selection.style || s.style; }
+  function ref(path) { var p = path.split('.'); return { o: p[0] === 'scale' ? scale : p[0] === 'units' ? units : style[p[0]], k: p[1] }; }
+  function get(path) { var r = ref(path); return r.o[r.k]; }
+  function number(v) { return Number(String(v).replace(',', '.')); }
+  function pathOf(e) { return e.dataset.s || e.dataset.u || e.dataset.c || e.dataset.r; }
+  var IF = {
+    ends: function () { return style.ends.type !== 'none'; }, short: function () { return number(style.ext.length) !== 0 || document.activeElement.dataset.s === 'ext.length'; },
+    squeezed: function () { return style.ext.on && number(style.ext.gap) >= number(style.place.distance) - 0.5; },
+    ftin: function () { return units.unit === 'ftin' || units.dual && units.dualUnit === 'ftin'; },
+    decimals: function () { return units.unit !== 'ftin'; }, dualDecimals: function () { return units.dualUnit !== 'ftin'; }
+  };
+ 
+  var SIDE = { auto: 'Automatic', top: 'Top', bottom: 'Bottom', left: 'Left', right: 'Right' }, END = { arrow: 'Arrow', slash: 'Slash', dot: 'Dot', none: 'Plain' };
+  var SUM = {
+    text: function () { return style.text.font + ', ' + style.text.size; }, line: function () { return (style.line.dashed ? 'Dashed, ' : 'Solid, ') + style.line.thickness + ' thick'; },
+    ends: function () { return END[style.ends.type] + (style.ticks.on ? ' with bar' : ''); }, ext: function () { return style.ext.on ? 'On' : 'Off'; }, place: function () { return SIDE[style.place.side] + ', ' + style.place.distance + ' away'; }
+  };
+  function show() {
+    all('[data-s],[data-u]').forEach(function (e) {
       if (e === document.activeElement && e.type === 'text') return;
-      var r = ref(e.dataset.s || e.dataset.u), v = r.o[r.k];
+      var v = get(pathOf(e));
       if (e.type === 'checkbox') e.checked = !!v;
-      else if (e.tagName === 'SELECT') { if (e.hasAttribute('data-n')) { var best = null; [].forEach.call(e.options, function (o) { if (best === null || Math.abs(o.value - v) < Math.abs(best - v)) best = o.value; }); v = best; } e.value = v; }
-      else e.value = v;
+      else if (e.tagName === 'SELECT') {
+        if (e.hasAttribute('data-n')) { var best = null; [].forEach.call(e.options, function (o) { if (best === null || Math.abs(o.value - v) < Math.abs(best - v)) best = o.value; }); v = best; }
+        else if (![].some.call(e.options, function (o) { return o.value === v; })) e.add(new Option(v, v), 0);
+        e.value = v;
+      } else e.value = v;
       e.classList.remove('wrong');
     });
-    all('[data-c]').forEach(function (e) { var r = ref(e.dataset.c), v = String(r.o[r.k]); if (/^#[0-9a-f]{6}/i.test(v)) e.value = v.slice(0, 7); });
+    all('[data-r]').forEach(function (e) { var v = number(get(e.dataset.r)); if (!isNaN(v)) e.value = v; });
+    all('[data-c]').forEach(function (e) { var v = String(get(e.dataset.c)); if (/^#[0-9a-f]{6}/i.test(v)) e.value = v.slice(0, 7); });
+    all('[data-g] button').forEach(function (b) { b.setAttribute('aria-pressed', get(b.parentNode.dataset.g) === b.dataset.v); });
+    all('[data-if]').forEach(function (e) { var k = e.dataset.if; e.hidden = !(IF[k] ? IF[k]() : get(k)); });
+    all('[data-sum]').forEach(function (e) { e.textContent = SUM[e.dataset.sum](); });
+    $('reach').checked = !IF.short(); target();
+    $('sRevert').disabled = !dirty.style;
   }
-  function edited(e) {
-    var was = dirty.style, isStyle = !!e.dataset.s || !!e.dataset.c, r = ref(e.dataset.s || e.dataset.u || e.dataset.c), old = r.o[r.k];
-    r.o[r.k] = e.type === 'checkbox' ? e.checked : e.hasAttribute('data-n') ? Number(e.value) : e.value;
-    dirty[isStyle ? 'style' : 'units'] = true;
-    var err = check(isStyle); e.classList.toggle('wrong', !!err && e.type === 'text');
+  function set(path, v, e) {
+    var was = dirty.style, isStyle = !/^(scale|units)\./.test(path), r = ref(path);
+    r.o[r.k] = v; dirty[isStyle ? 'style' : 'units'] = true;
+    var err = check(isStyle);
     if (err) tell(err, false); else tell('', true);
-    show(document.body); draw();
-    // side, distance and rotation on the Measure tab take effect straight away
-    if (isStyle && !err && e.closest('#measure') && st) { var base = JSON.parse(JSON.stringify(st.style)); base.place[r.k] = style.place[r.k]; dirty.style = was; act('style', { style: base, to: 'new', preset: st.preset, quick: true }); }
-    return old;
+    show(); if (err && e && e.type === 'text') e.classList.add('wrong'); looks(); draw();
+    // side, distance and tilt on the Measure tab take effect straight away
+    if (isStyle && !err && e && e.closest('#measure') && st) { var base = clone(st.style); base.place[r.k] = style.place[r.k]; dirty.style = was; act('style', { style: base, to: 'new', preset: st.preset, quick: true }); }
   }
   function check(isStyle) { try { if (isStyle) Y.check(style); else { U.checkScale(scale); U.checkUnits(units); } return null; } catch (x) { return x.message; } }
-  document.addEventListener('input', function (ev) { var e = ev.target; if (e.dataset.s || e.dataset.u || e.dataset.c) if (!(e.type === 'text' && e.closest('#measure'))) edited(e); });
-  document.addEventListener('change', function (ev) { var e = ev.target; if (e.type === 'text' && e.dataset.s && e.closest('#measure')) edited(e); });
+  function valueOf(e) { return e.type === 'checkbox' ? e.checked : e.type === 'range' || e.hasAttribute('data-n') ? Number(e.value) : e.value; }
+  function late(e) { return (e.type === 'text' || e.type === 'range') && !!e.closest('#measure'); } // these save themselves, so wait for the final value
+  document.addEventListener('input', function (ev) {
+    var e = ev.target, p = pathOf(e); if (!p) return;
+    if (!late(e)) return set(p, valueOf(e), e);
+    if (e.type === 'range') { var r = ref(p); r.o[r.k] = Number(e.value); show(); draw(); }
+  });
+  document.addEventListener('change', function (ev) { var e = ev.target, p = pathOf(e); if (p && late(e)) set(p, valueOf(e), e); });
+  all('[data-g] button').forEach(function (b) { b.addEventListener('click', function () { set(b.parentNode.dataset.g, b.dataset.v, b); }); });
+  $('reach').addEventListener('change', function () { set('ext.length', this.checked ? 0 : 8, this); });
 
-  // ---- live preview: the same layout code that draws in Sketch ----
-  var pen = document.createElement('canvas').getContext('2d'), WEIGHTS = [100, 100, 200, 300, 300, 400, 500, 600, 600, 700, 800, 900, 900];
+  // ---- close-up preview: the same layout code that draws in Sketch ----
+  var pen = document.createElement('canvas').getContext('2d'), WEIGHTS = [100, 100, 200, 300, 300, 400, 500, 600, 600, 700, 800, 900, 900], mark = null, MARK = '#e2702f';
   function measure(t, x) { pen.font = WEIGHTS[x.weight] + ' ' + x.size + 'px "' + x.font + '"'; return { w: pen.measureText(t).width, h: x.size * 1.2 }; }
-  function draw() {
-    var s, sc, un; try { s = Y.check(style); sc = U.checkScale(scale); un = U.checkUnits(units); } catch (e) { return; }
-    var W = 251, H = 96, w2 = 24, out = [], used = [];
-    function text(n) { return s.text.prefix + U.formatLength(n, sc, un) + s.text.suffix; }
-    function dim(a, b, u, n, base) {
-      var v = G.dot(G.sub(b, a), u), r = L.place(['b', 'a'].map(function (end, i) { return { n: n, base: base, penalty: i, draw: function (l, o) { return L.linear({ a: a, b: b, u: u, n: n, level: l, text: text(v), labelEnd: end }, s, measure, o); } }; }), s.place.distance, used, null);
-      out = out.concat(r.cv.prims); used = used.concat(r.cv.hard.map(L.asObstacle));
-    }
-    dim(P(0, 0), P(W, 0), P(1, 0), P(0, -1), 0); dim(P(0, 0), P(0, H), P(0, 1), P(-1, 0), 0); dim(P(W - w2, H), P(W, H), P(1, 0), P(0, 1), H);
-    var b = G.bounds(G.boxPoints(L.hardBox(used.map(function (o) { var g = o.polys[0], c = G.mid(g[0], g[2]); return { c: c, w: 0, h: 0, angle: 0 }; }))).concat([P(0, 0), P(W, H)], used.reduce(function (r, o) { return r.concat(o.polys[0]); }, [])));
-    var m = 6; $('preview').innerHTML = '<svg viewBox="' + [b.x0 - m, b.y0 - m, b.x1 - b.x0 + 2 * m, b.y1 - b.y0 + 2 * m].join(' ') + '"><rect width="' + W + '" height="' + H + '" fill="#ece7dc" stroke="#5b554a" stroke-width="2"/>' + svg(out, s) + '</svg>';
+  var N = { auto: P(0, -1), top: P(0, -1), bottom: P(0, 1), left: P(-1, 0), right: P(1, 0) };
+  function onWall(s, n, length, text, used, distance) {
+    var u = n.x ? P(0, 1) : P(1, 0), a = P(0, 0), b = G.add(a, u, length);
+    return L.place(['b', 'a'].map(function (end, i) { return { n: n, base: 0, penalty: i, draw: function (l, o) { return L.linear({ a: a, b: b, u: u, n: n, level: l, text: text, labelEnd: end }, s, measure, o); } }; }), distance, used, null);
   }
+  function poly(pts, attr) { return '<polygon points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '" ' + attr + '/>'; }
+  var PART = {
+    text: function (p) { return p.t === 'text'; }, line: function (p) { return p.role === 'line'; }, ticks: function (p) { return p.role === 'tick'; }, ext: function (p) { return p.role === 'ext'; },
+    ends: function (p) { return p.t === 'poly' || p.t === 'dot' || p.role === 'end'; }
+  };
+  function glow(p) { // soft highlight behind one part
+    var a = 'stroke="' + MARK + '" stroke-opacity=".38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+    if (p.t === 'line') return '<path d="M' + p.p.x + ' ' + p.p.y + 'L' + p.q.x + ' ' + p.q.y + '" ' + a + '/>';
+    if (p.t === 'poly') return poly(p.pts, 'fill="none" ' + a);
+    if (p.t === 'dot') return '<circle cx="' + p.c.x + '" cy="' + p.c.y + '" r="' + p.r + '" fill="none" ' + a + '/>';
+    return '<rect x="' + (p.c.x - p.w / 2 - 2) + '" y="' + (p.c.y - p.h / 2) + '" width="' + (p.w + 4) + '" height="' + p.h + '" rx="2" fill="' + MARK + '" fill-opacity=".25" transform="rotate(' + p.angle + ' ' + p.c.x + ' ' + p.c.y + ')"/>';
+  }
+  function draw() {
+    if ($('stage').hidden) return;
+    var s, sc, un; try { s = Y.check(style); sc = U.checkScale(scale); un = U.checkUnits(units); } catch (e) { return; }
+    var n = N[tab === 'units' ? 'top' : s.place.side], u = n.x ? P(0, 1) : P(1, 0), len = n.x ? Math.max(56, Math.min(120, Math.ceil(measure(s.text.prefix + U.formatLength(60, sc, un) + s.text.suffix, s.text).w + 2 * s.ends.size + 18))) : 120, extra = '', under = '';
+    function at(a, d) { return P(u.x * a + n.x * d, u.y * a + n.y * d); }
+    function band(a0, a1, d0, d1) { extra += poly([at(a0, d0), at(a1, d0), at(a1, d1), at(a0, d1)], 'fill="' + MARK + '" fill-opacity=".45"'); }
+    function range(cv) { var v = []; cv.hard.forEach(function (h) { G.rectAt(h.c, h.w, h.h, h.angle).forEach(function (p) { v.push(G.dot(p, n)); }); }); return [Math.min.apply(null, v), Math.max.apply(null, v)]; }
+    var name = s.text.prefix + U.formatLength(len, sc, un) + s.text.suffix, one = onWall(s, n, len, name, [], s.place.distance), prims = one.cv.prims, hard = one.cv.hard;
+    if (mark === 'spacing') { // only this setting needs a second one
+      var two = onWall(s, n, len, name, one.cv.hard.map(function (h) { return Object.assign(L.asObstacle(h), { pad: Math.max(0, s.place.spacing - L.CLEAR) }); }), s.place.distance);
+      prims = prims.concat(two.cv.prims); hard = hard.concat(two.cv.hard); band(0, len, range(one.cv)[1], range(two.cv)[0]);
+    }
+    if (mark === 'distance') band(0, len, 0, one.level);
+    if (mark === 'gap' && s.ext.on) { band(-3, 3, 0, s.ext.gap); band(len - 3, len + 3, 0, s.ext.gap); }
+    if (mark === 'over' && s.ext.on) { band(-3, 3, one.level, one.level + s.ext.over); band(len - 3, len + 3, one.level, one.level + s.ext.over); }
+    if (PART[mark]) under = prims.filter(PART[mark]).map(glow).join('');
+    var mid = at(len / 2, -14), inside = tab === 'units' ? svg(L.areaLabel([], U.formatArea(len * 90, sc, un), s, measure, [], mid).prims, s)
+      : '<text x="' + mid.x + '" y="' + mid.y + '" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, sans-serif" font-size="5" fill="#8c8576"' + (n.x ? ' transform="rotate(-90 ' + mid.x + ' ' + mid.y + ')"' : '') + '>your wall</text>';
+    // the wall stays put; the view only grows when the measurement needs more room
+    var b = G.bounds([at(-12, -25), at(len + 12, n.x ? 50 : 44)].concat(G.boxPoints(G.grow(L.hardBox(hard), 4))));
+    var w = b.x1 - b.x0, h = b.y1 - b.y0, el = $('preview'), zoom = Math.min(el.clientWidth / w, el.clientHeight / h);
+    draw.zoom = Math.round(zoom * 2) / 2;
+    el.innerHTML = '<svg viewBox="' + [b.x0, b.y0, w, h].join(' ') + '">' + poly([at(0, 0), at(len, 0), at(len, -600), at(0, -600)], 'fill="#ece7dc" stroke="#5b554a" stroke-width="1.5"') + inside + under + extra + svg(prims, s) + '</svg>';
+    if (!mark) hint(null);
+  }
+  function hint(e) {
+    if (!e) { $('hint').innerHTML = (tab === 'units' ? 'A sample wall and room area, written your way.' : 'Point at a setting to see what it changes.') + (draw.zoom > 1 ? ' Shown about ' + draw.zoom + ' times larger.' : ''); return; }
+    var n = e.querySelector('span'); $('hint').innerHTML = '<b>' + esc(n ? n.textContent : '') + '.</b> ' + esc(e.dataset.tip);
+  }
+  function point(ev) {
+    var e = ev && ev.target.closest && ev.target.closest('[data-tip]') || document.activeElement && document.activeElement.closest('[data-tip]'), m = e && e.dataset.h || null;
+    hint(e); if (m !== mark) { mark = m; draw(); if (e) hint(e); }
+  }
+  $('stage').parentNode.querySelector('main').addEventListener('mouseover', point); document.addEventListener('focusin', point); document.querySelector('main').addEventListener('mouseleave', function () { point(null); });
+  function stage() { $('stage').hidden = !(tab === 'style' || tab === 'units' || tab === 'measure' && $('where').open); mark = null; draw(); }
+  $('where').addEventListener('toggle', stage); window.addEventListener('resize', draw);
+  all('details[data-one]').forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) all('details[data-one]').forEach(function (o) { if (o !== d) o.open = false; }); }); });
+
+  // ---- looks (saved styles) ----
+  var chosen = null, naming = null;
+  function same(a, b) { try { return JSON.stringify(Y.check(a)) === JSON.stringify(Y.check(b)); } catch (e) { return false; } }
+  function sample(p) {
+    var s = Y.check(p); s.place.distance = 11; s.text.prefix = s.text.suffix = '';
+    var r = onWall(s, N.top, 100, '250 cm', [], 11);
+    return '<svg aria-hidden="true" viewBox="-10 -31 120 50"><rect x="0" y="0" width="100" height="60" fill="#ece7dc" stroke="#5b554a" stroke-width="1.5"/>' + svg(r.cv.prims, s) + '</svg>';
+  }
+  function looks() {
+    if (!st) return; var box = $('looks'), names = Object.keys(st.presets), key = JSON.stringify(st.presets);
+    if (looks.key !== key) {
+      looks.key = key; box.textContent = '';
+      names.forEach(function (p) {
+        var b = document.createElement('button'), t = document.createElement('span'); b.innerHTML = sample(st.presets[p]); b.dataset.look = p; b.title = p; t.textContent = p; b.appendChild(t);
+        b.addEventListener('click', function () { chosen = p; style = clone(st.presets[p]); dirty.style = !same(style, base(st)); name(null); show(); looks(); draw(); tell('“' + p + '” is shown above. Press the orange button to use it.', true); }); box.appendChild(b);
+      });
+    }
+    if (chosen && !st.presets[chosen]) chosen = null;
+    var hit = chosen && same(style, st.presets[chosen]) ? chosen : names.filter(function (p) { return same(style, st.presets[p]); })[0]; if (hit) chosen = hit;
+    all('button', box).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.look === hit); });
+    var own = chosen && st.builtin.indexOf(chosen) < 0;
+    $('pRename').hidden = $('pDelete').hidden = !own; $('pUpdate').hidden = !own || !!hit; $('pUpdate').textContent = own ? 'Save changes to “' + chosen + '”' : '';
+  }
+  function name(mode) { naming = mode; $('nameRow').hidden = !mode; $('lookTools').hidden = !!mode; if (mode) { $('pName').value = mode === 'rename' ? chosen : ''; $('pSave').textContent = mode === 'rename' ? 'Rename' : 'Save'; $('pName').focus(); } }
 
   // ---- state from Sketch ----
-  var FLAGS = { manual: ['Manual label', 1], missing: ['Source deleted', 1], copy: ['Copy, not linked', 1], stale: ['Can’t measure now', 1], moved: ['Moved by hand', 0], hidden: ['Hidden', 0], locked: ['Locked', 0] };
-  var KIND = { width: 'Width', height: 'Height', length: 'Length', free: 'Two points', gap: 'Gap', chain: 'Chain', area: 'Area' };
+  var FLAGS = { manual: ['Your own text', 1], missing: ['Object was deleted', 1], copy: ['Copy, not linked', 1], stale: ['Can’t measure now', 1], moved: ['Moved by hand', 0], hidden: ['Hidden', 0], locked: ['Locked', 0] };
+  var KIND = { width: 'Width', height: 'Height', length: 'Line', free: 'Two points', gap: 'Space between', chain: 'Piece by piece', area: 'Room area' };
   function n(c, w) { return c + ' ' + w + (c === 1 ? '' : 's'); }
   function apply(s) {
     if (!s) return; st = s;
-    if (!dirty.style) style = JSON.parse(JSON.stringify(s.style));
+    if (!dirty.style) style = clone(base(s));
     if (s.doc && !dirty.units) { scale = s.scale; units = s.units; }
-    var x = s.selection, t;
+    var x = s.selection, t, on = s.doc && (x.layers || x.dimCount);
     if (!s.doc) t = 'Open a document to start.';
-    else if (!x.layers && !x.dimCount) t = 'Nothing selected. Click a layer in your drawing.';
-    else { t = []; if (x.layers) t.push(n(x.layers, 'layer') + ': ' + x.names.join(', ') + (x.layers > x.names.length ? '…' : '')); if (x.dimCount) t.push(n(x.dimCount, 'dimension')); t = 'Selected ' + t.join(' and '); }
-    $('sel').textContent = t;
-    var sel = $('preset'), was = sel.value; sel.textContent = '';
-    Object.keys(s.presets).forEach(function (p) { var o = document.createElement('option'); o.value = p; o.textContent = p; sel.appendChild(o); });
-    sel.value = apply.last !== s.preset && s.presets[s.preset] ? s.preset : s.presets[was] ? was : 'Subtle'; apply.last = s.preset;
-    presetButtons(); $('lineMode').checked = s.lineMode; poll(s.lineMode);
+    else if (!on) t = 'Nothing selected. Click something in your drawing.';
+    else { t = []; if (x.layers) t.push((x.layers > 1 ? x.layers + ' objects: ' : '') + x.names.join(', ') + (x.layers > x.names.length ? '…' : '')); if (x.dimCount) t.push(n(x.dimCount, 'measurement')); t = 'Selected: ' + t.join(' and '); }
+    $('sel').textContent = t; $('sel').className = on ? 'on' : '';
+    $('lineMode').checked = s.lineMode; poll(s.lineMode);
     if (s.doc) one(x.dims); if (s.dims) list(s);
-    show(document.body); draw();
+    show(); looks(); draw();
   }
-  function presetButtons() { var b = !st || st.builtin.indexOf($('preset').value) >= 0; $('pRename').disabled = $('pDelete').disabled = b; }
   function one(d) {
-    var on = d.length === 1, x = d[0], key = $('labKey'), had = key.value; all('#one button, #one input').forEach(function (e) { e.disabled = !on; }); all('#side button').forEach(function (e) { e.disabled = !d.length; e.setAttribute('aria-pressed', on && x.side === e.dataset.v); });
+    var on = d.length === 1, x = d[0], key = $('labKey'), had = key.value; $('one').hidden = !d.length; $('oneNone').hidden = !!d.length; $('oneText').hidden = !on;
+    all('#side button').forEach(function (e) { e.setAttribute('aria-pressed', on && x.side === e.dataset.v); });
     key.hidden = !on || x.keys.length < 2; key.textContent = '';
-    if (!on) { $('labText').value = ''; $('labText').placeholder = d.length ? 'Select just one dimension' : 'Select a dimension'; $('manual').hidden = true; one.id = null; return; }
-    x.keys.forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = (k === 'total' ? 'Total' : 'Part ' + (Number(k.slice(1)) + 1)) + ': ' + x.texts[k]; key.appendChild(o); });
+    if (!on) { $('labText').value = ''; one.id = null; return; }
+    x.keys.forEach(function (k) { key.add(new Option((k === 'total' ? 'Total' : 'Piece ' + (Number(k.slice(1)) + 1)) + ': ' + x.texts[k], k)); });
     key.value = one.id === x.id && x.keys.indexOf(had) >= 0 ? had : x.key; one.id = x.id; one.x = x; label();
   }
-  function label() { var x = one.x, k = $('labKey').value || x.key, m = x.over[k]; if (document.activeElement !== $('labText')) $('labText').value = m === undefined ? '' : m; $('labText').placeholder = x.texts[k] || 'Manual label'; var f = x.flags.indexOf('manual') >= 0; $('manual').hidden = !f; $('manual').textContent = f ? 'Manual label. It will not follow the drawing.' : ''; }
+  function label() { var x = one.x, k = $('labKey').value || x.key, m = x.over[k]; if (document.activeElement !== $('labText')) $('labText').value = m === undefined ? '' : m; $('labText').placeholder = 'Now: ' + (x.texts[k] || ''); var f = x.flags.indexOf('manual') >= 0; $('manual').hidden = !f; $('manual').textContent = f ? 'This is your own text. It will not follow the drawing.' : ''; $('labClear').disabled = !f; }
   function list(s) {
-    var u = $('list'); u.textContent = ''; $('listTitle').textContent = 'On this page: ' + n(s.dimTotal, 'dimension');
-    if (!s.dims.length) { var e = document.createElement('li'); e.innerHTML = '<div class="empty">No dimensions yet. Add one from Measure.</div>'; u.appendChild(e); return; }
+    var u = $('list'); u.textContent = ''; $('listTitle').textContent = 'On this page: ' + n(s.dimTotal, 'measurement');
+    if (!s.dims.length) { u.innerHTML = '<li><div class="empty">Nothing here yet. Add one in the Measure tab.</div></li>'; return; }
     s.dims.forEach(function (d) {
       var li = document.createElement('li'), b = document.createElement('button'), a = document.createElement('b'), k = document.createElement('span');
       a.textContent = d.texts[d.key] || d.name; k.textContent = KIND[d.kind] || ''; b.appendChild(a); b.appendChild(k);
       d.flags.forEach(function (f) { var t = document.createElement('span'); t.className = 'tag' + (FLAGS[f][1] ? ' warn' : ''); t.textContent = FLAGS[f][0]; b.appendChild(t); });
       b.addEventListener('click', function () { act('focus', { id: d.id }); }); li.appendChild(b); u.appendChild(li);
     });
-    if (s.dimTotal > s.dims.length) { var m = document.createElement('li'); m.innerHTML = '<div class="empty">Showing the first ' + s.dims.length + '.</div>'; u.appendChild(m); }
+    if (s.dimTotal > s.dims.length) u.insertAdjacentHTML('beforeend', '<li><div class="empty">Showing the first ' + s.dims.length + '.</div></li>');
   }
   window.hdState = function (s) { apply(s); if (tab === 'manage') { clearTimeout(timer); timer = setTimeout(refresh, 150); } };
 
+  // ---- who gets the style: the selection if there is one, unless told otherwise ----
+  var wanted = null;
+  function count() { return st && st.selection ? st.selection.dimCount : 0; }
+  function to() { return wanted && (wanted !== 'selected' || count()) ? wanted : count() ? 'selected' : 'new'; }
+  function target() {
+    var t = to(), c = count(); all('#to button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === t); if (b.dataset.v === 'selected') { b.disabled = !c; b.title = c ? '' : 'Select a measurement in your drawing first'; } });
+    $('showing').innerHTML = 'Showing: <b>' + (dirty.style ? 'your changes, not applied yet' : c === 1 ? 'the selected measurement' : c ? 'the first of the ' + c + ' selected' : 'how new measurements will look') + '</b>';
+    $('sApply').textContent = t === 'selected' ? 'Apply to ' + (c === 1 ? 'the selected one' : c + ' selected') : t === 'all' ? 'Apply to all, and new ones' : 'Use for new ones';
+  }
+
   // ---- buttons ----
-  function seg(id, fn) { all('button', $(id)).forEach(function (b) { b.addEventListener('click', function () { all('button', $(id)).forEach(function (c) { c.setAttribute('aria-pressed', c === b); }); if (fn) fn(b.dataset.v); }); }); }
-  function val(id) { return all('[aria-pressed=true]', $(id))[0].dataset.v; }
   function on(id, fn) { $(id).addEventListener('click', fn); }
   function valid(isStyle) { var e = check(isStyle); if (e) tell(e, false); return !e; }
-  all('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab = b.dataset.tab; all('[data-tab]').forEach(function (c) { c.setAttribute('aria-selected', c === b); }); all('main > section').forEach(function (s) { s.hidden = s.id !== tab; }); tell('', true); refresh(); }); });
+  all('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab = b.dataset.tab; all('[data-tab]').forEach(function (c) { c.setAttribute('aria-selected', c === b); }); all('main > section').forEach(function (s) { s.hidden = s.id !== tab; }); document.querySelector('main').scrollTop = 0; tell('', true); stage(); refresh(); }); });
   all('[data-act]').forEach(function (b) { b.addEventListener('click', function () { act(b.dataset.act, b.dataset.p ? JSON.parse(b.dataset.p) : {}); }); });
-  all('[data-scoped]').forEach(function (b) { b.addEventListener('click', function () { act(b.dataset.scoped, { scope: val('scope') }); }); });
-  seg('to'); seg('scope'); all('#side button').forEach(function (b) { b.addEventListener('click', function () { act('side', { side: b.dataset.v }); }); });
+  all('[data-scoped]').forEach(function (b) { b.addEventListener('click', function () { act(b.dataset.scoped, { scope: all('#scope [aria-pressed=true]')[0].dataset.v }); }); });
+  all('#scope button').forEach(function (b) { b.addEventListener('click', function () { all('#scope button').forEach(function (c) { c.setAttribute('aria-pressed', c === b); }); }); });
+  all('#to button').forEach(function (b) { b.addEventListener('click', function () { wanted = b.dataset.v; target(); }); });
+  all('#side button').forEach(function (b) { b.addEventListener('click', function () { act('side', { side: b.dataset.v }); }); });
+  on('updateAll', function () { act('update', { scope: 'document' }); });
   on('convert', function () { act('convert', { beside: $('beside').checked }); });
   on('chain', function () { act('chain', { axis: $('chainAxis').value }); });
-  on('sApply', function () { if (valid(true)) act('style', { style: style, to: val('to'), preset: null }); });
-  on('sRevert', function () { dirty.style = false; tell('', true); if (document.activeElement) document.activeElement.blur(); refresh(); });
+  on('sApply', function () { if (valid(true)) act('style', { style: style, to: to(), preset: chosen && same(style, st.presets[chosen]) ? chosen : null }); });
+  on('sRevert', function () { dirty.style = false; chosen = st && st.preset; tell('', true); if (document.activeElement) document.activeElement.blur(); refresh(); });
   on('uApply', function () { if (valid(false)) act('units', { scale: scale, units: units }); });
   on('uDefault', function () { if (valid(false)) act('unitsDefault', { scale: scale, units: units }); });
   function calibrate() { act('calibrate', { text: $('calText').value }); }
   on('cal', calibrate);
-  $('preset').addEventListener('change', function () { presetButtons(); load(); });
-  function load() { var p = st && st.presets[$('preset').value]; if (!p) return; style = JSON.parse(JSON.stringify(p)); dirty.style = true; show(document.body); draw(); tell('“' + $('preset').value + '” is loaded. Press Apply style to use it.', true); }
-  on('pApply', load);
-  on('pSave', function () { if (valid(true)) act('presetSave', { name: $('pName').value, style: style }); });
-  on('pRename', function () { act('presetRename', { from: $('preset').value, name: $('pName').value }); });
-  on('pDelete', function () { act('presetDelete', { name: $('preset').value }); });
+  on('pNew', function () { name('new'); }); on('pRename', function () { name('rename'); }); on('pCancel', function () { name(null); });
+  on('pUpdate', function () { if (valid(true)) act('presetSave', { name: chosen, style: style }); });
+  on('pDelete', function () { act('presetDelete', { name: chosen }); });
+  on('pSave', function () {
+    var to = $('pName').value.trim(), was = chosen, mode = naming; if (mode === 'new' && !valid(true)) return;
+    act(mode === 'rename' ? 'presetRename' : 'presetSave', mode === 'rename' ? { from: was, name: to } : { name: to, style: style }).then(function (r) { if (r && r.result.ok) { chosen = to; name(null); looks(); } });
+  });
   function setLabel(t) { if (one.id) { if (document.activeElement) document.activeElement.blur(); act('label', { id: one.id, key: $('labKey').value || one.x.key, text: t }); } }
-  on('labSet', function () { var t = $('labText').value.trim(); if (!t) return tell('Type the label first.', false); setLabel(t); });
+  on('labSet', function () { var t = $('labText').value.trim(); if (!t) return tell('Type your text first.', false); setLabel(t); });
   on('labClear', function () { $('labText').value = ''; setLabel(''); });
   $('labKey').addEventListener('change', label);
-  $('labText').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('labSet').click(); });
-  $('calText').addEventListener('keydown', function (e) { if (e.key === 'Enter') calibrate(); });
+  [['labText', 'labSet'], ['calText', 'cal'], ['pName', 'pSave']].forEach(function (k) { $(k[0]).addEventListener('keydown', function (e) { if (e.key === 'Enter') $(k[1]).click(); }); });
   $('lineMode').addEventListener('change', function () { act('lineMode', { on: this.checked, beside: $('beside').checked }); });
   $('beside').addEventListener('change', function () { if ($('lineMode').checked) act('lineMode', { on: true, beside: this.checked }); });
   function poll(onNow) { if (onNow && !poll.t) poll.t = setInterval(function () { if (!busy) act('tick'); }, 500); if (!onNow && poll.t) { clearInterval(poll.t); poll.t = null; } }
 
-  draw(); show(document.body);
-  refresh(); call('fonts').then(function (f) { f.forEach(function (x) { var o = document.createElement('option'); o.value = x; $('fonts').appendChild(o); }); }, function () {});
-})();
+  show();
+  refresh(); call('fonts').then(function (f) { var s = $('fonts'); s.textContent = ''; f.forEach(function (x) { s.add(new Option(x, x)); }); show(); }, function () {});
+}());
 </script>
 </body>
 </html>

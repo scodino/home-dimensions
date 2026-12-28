@@ -3,7 +3,7 @@ var __defs = [
 // Entry point: menu commands, the window, and Sketch events.
 var sketch = require('sketch'), Settings = require('sketch/settings'), UI = require('sketch/ui');
 var makeDims = __load(1);
-var WINDOW = 'com.homedimensions.sketch.window';
+var WINDOW = 'com.homedimensions.sketch.window2';
 
 var env = {
   sketch: sketch, Settings: Settings,
@@ -26,7 +26,7 @@ function fonts() { var a = NSFontManager.sharedFontManager().availableFontFamili
 function openWindow(context) {
   var p = panel(); if (p) { p.makeKeyAndOrderFront(null); push(); return; }
   var BrowserWindow = __load(10);
-  var win = new BrowserWindow({ identifier: WINDOW, title: 'Home Dimensions', width: 392, height: 760, minWidth: 360, minHeight: 480, show: false, alwaysOnTop: true,
+  var win = new BrowserWindow({ identifier: WINDOW, title: 'Home Dimensions', width: 440, height: 800, minWidth: 380, minHeight: 480, show: false, alwaysOnTop: true,
     acceptsFirstMouse: true, minimizable: false, maximizable: false, fullscreenable: false, remembersWindowFrame: true, webPreferences: { devTools: false } });
   var web = win.webContents;
   win.once('ready-to-show', function () { win.show(); });
@@ -58,7 +58,7 @@ function onCommand(context) {
   var id = String(context.command.identifier());
   if (id === 'window') return openWindow(context);
   if (id === 'calibrate') return ask('How long is the selected line in real life?', 'For example 251, 2.51 m or 8\' 2 3/4".', '', function (v) { finish(H.act('calibrate', { text: v })); });
-  if (id === 'label') return ask('Manual label', 'This text replaces the measured size. Leave it empty to show the size again.', '', function (v) { finish(H.act('label', { text: v })); });
+  if (id === 'label') return ask('Your own text', 'This replaces the size. Leave it empty to show the real size again.', '', function (v) { finish(H.act('label', { text: v })); });
   var m = MENU[id]; if (m) finish(H.act(m[0], m[1] || {}));
 }
 function onSelection() { if (panel()) push(); }
@@ -106,8 +106,8 @@ module.exports = function (env) {
 
   function sources() {
     var sel = env.selection(), r = sel.filter(function (l) { return !dimOf(l); });
-    if (!sel.length) fail('Nothing is selected. Click a layer in your drawing first.');
-    if (!r.length) fail('You selected a dimension. Select a layer of your drawing instead.');
+    if (!sel.length) fail('Nothing is selected. Click something in your drawing first.');
+    if (!r.length) fail('You selected a measurement. Select something in your drawing instead.');
     if (r.some(function (l) { return l.type === 'Page' || l.type === 'Slice' || l.type === 'HotSpot'; })) fail('Slices and hotspots can’t be measured.');
     return r;
   }
@@ -274,7 +274,7 @@ module.exports = function (env) {
   }
   function refPoint(infos) { var b = G.bounds([].concat.apply([], infos.map(function (i) { return i.pts; }))); return P((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2); }
 
-  var WHY = { overlap: 'These two layers overlap or touch, so there is no gap to measure.', zero: 'That layer has no size in this direction, so there is nothing to measure.' };
+  var WHY = { overlap: 'These two objects overlap or touch, so there is no space between them.', zero: 'That object has no size in this direction, so there is nothing to measure.' };
   function create(run, d, layers, container) {
     var infos = layers.map(R.info), page = R.pageOf(layers[0]);
     container = container || containerFor(layers);
@@ -350,8 +350,8 @@ module.exports = function (env) {
     return { count: list.length - failed, failed: failed, problems: run.problems, clipped: run.clipped };
   }
   function note(r) {
-    return (r.problems ? ' ' + plural(r.problems, 'dimension') + ' kept the last size because the source is gone or no longer fits (see Manage).' : '') +
-      (r.failed ? ' ' + plural(r.failed, 'dimension') + ' could not be updated.' : '') + clipNote(r);
+    return (r.problems ? ' ' + plural(r.problems, 'measurement') + ' kept the last size because the source is gone or no longer fits (see Manage).' : '') +
+      (r.failed ? ' ' + plural(r.failed, 'measurement') + ' could not be updated.' : '') + clipNote(r);
   }
   function clipNote(r) { return r.clipped ? ' Part of it falls outside the frame and is cut off. Make the frame bigger or choose another side.' : ''; }
 
@@ -362,7 +362,7 @@ module.exports = function (env) {
     var run = new Run(doc()), errors = [], ok = 0;
     list.forEach(function (l) { try { ok += make(run, l) || 1; } catch (e) { if (!e.user) throw e; errors.push(e.message); } });
     if (!ok) fail(errors[0]);
-    return { ok: ok, tail: (errors.length ? ' ' + plural(errors.length, 'layer') + ' skipped: ' + errors[0] : '') + clipNote(run) };
+    return { ok: ok, tail: (errors.length ? ' ' + plural(errors.length, 'object') + ' skipped: ' + errors[0] : '') + clipNote(run) };
   }
   function lineLayers(what) {
     var all = sources(), r = all.filter(function (l) { return l.type === 'ShapePath' && R.info(l).line; });
@@ -381,7 +381,7 @@ module.exports = function (env) {
   }
   function targets(scope) {
     var r = scope === 'selected' ? selectedDims() : scope === 'page' ? dimsOn(doc().selectedPage) : allDims(doc());
-    if (!r.length) fail(scope === 'selected' ? 'Select one or more dimensions first.' : scope === 'page' ? 'There are no dimensions on this page.' : 'There are no dimensions in this document yet.');
+    if (!r.length) fail(scope === 'selected' ? 'Select one or more measurements first.' : scope === 'page' ? 'There are no measurements on this page.' : 'There are no measurements in this document yet.');
     return r;
   }
 
@@ -394,33 +394,33 @@ module.exports = function (env) {
         if (!n) throw err;
         return n;
       });
-      return 'Added ' + plural(r.ok, 'dimension') + '.' + r.tail;
+      return 'Added ' + plural(r.ok, 'measurement') + '.' + r.tail;
     },
     length: function () {
-      var s = lineLayers('For other layers use Width or Height.');
+      var s = lineLayers('For anything else use Width or Height.');
       var r = many(s.lines, function (run, l) { create(run, fresh('length'), [l]); });
-      return 'Added ' + plural(r.ok, 'dimension') + '.' + r.tail;
+      return 'Added ' + plural(r.ok, 'measurement') + '.' + r.tail;
     },
     convert: function (o) {
-      var s = lineLayers('Press L in Sketch and draw one where you want the dimension.');
+      var s = lineLayers('Press L in Sketch and draw one where you want the measurement.');
       var r = many(s.lines, function (run, l) { toDimension(run, l, o); });
-      return 'Turned ' + plural(r.ok, 'line') + ' into dimensions.' + r.tail;
+      return 'Turned ' + plural(r.ok, 'line') + ' into measurements.' + r.tail;
     },
     gap: function () {
-      var s = sources(); if (s.length !== 2) fail('Select exactly 2 layers to measure the gap between them. You selected ' + s.length + '.');
-      if (R.parents(s[0]).concat(R.parents(s[1])).some(function (p) { return p.id === s[0].id || p.id === s[1].id; })) fail('One of these layers is inside the other’s group. Select the two layers themselves.');
+      var s = sources(); if (s.length !== 2) fail('Select exactly 2 objects to measure the space between them. You selected ' + s.length + '.');
+      if (R.parents(s[0]).concat(R.parents(s[1])).some(function (p) { return p.id === s[0].id || p.id === s[1].id; })) fail('One of these objects is inside the other’s group. Select the two objects themselves.');
       var g = M.gaps(R.info(s[0]), R.info(s[1])); if (!g.length) fail(WHY.overlap);
       var run = new Run(doc()); g.forEach(function (x) { create(run, fresh('gap', { axis: x.axis }), s); });
-      return 'Added ' + plural(g.length, 'gap dimension') + '.' + clipNote(run);
+      return 'Added ' + plural(g.length, 'measurement') + '.' + clipNote(run);
     },
     chain: function (o) {
       var s = sources();
       if (s.length === 1 && s[0].type === 'Group' && !s[0].isFrame) s = s[0].layers.filter(function (l) { return !l.hidden && !dimOf(l); });
       if (!s.length) fail('That group is empty.');
       var infos = s.map(R.info), axis = o && (o.axis === 'h' || o.axis === 'v') ? o.axis : M.chainAxis(infos);
-      if (M.chainCandidates(infos, axis, 'auto')[0].stops.length < 3) fail('A chain needs at least 2 segments. Select several layers along the wall, or one shape with corners along it.');
+      if (M.chainCandidates(infos, axis, 'auto')[0].stops.length < 3) fail('This needs at least 2 pieces. Select several objects along the wall, or one shape with corners along it.');
       var run = new Run(doc()); create(run, fresh('chain', { axis: axis }), s);
-      return 'Added a chain with its total.' + clipNote(run);
+      return 'Added the size of each piece and the total.' + clipNote(run);
     },
     area: function () {
       var r = many(sources(), function (run, l) {
@@ -435,65 +435,65 @@ module.exports = function (env) {
     calibrate: function (o) {
       var sel = env.selection(), dims = selectedDims(), pts = 0;
       if (sel.length !== 1) fail('Select exactly one line, then type its real length.');
-      if (dims.length) { var g = data(dims[0]).geo; if (!g || !g.a) fail('Select a line or a simple dimension to calibrate.'); pts = M.spanOf(g); }
+      if (dims.length) { var g = data(dims[0]).geo; if (!g || !g.a) fail('Select a line, or a measurement with just one number.'); pts = M.spanOf(g); }
       else { var i = R.info(sel[0]); if (!i.line) fail('That is not a straight line. Draw one over a wall you know, select it, and try again.'); pts = G.dist(i.line[0], i.line[1]); }
       var set = docSettings(doc()), mm = U.parseLength(o.text, set.units.unit);
       if (mm === null) fail('Type a length above 0, such as 251, 2.51 m or 8\' 2 3/4".');
-      var scale = U.calibrate(pts, mm, o.unit || set.scale.unit); if (!scale) fail('That line is too short to calibrate with.');
+      var scale = U.calibrate(pts, mm, o.unit || set.scale.unit); if (!scale) fail('That line is too short. Draw a longer one.');
       return 'Scale set: 1 pt = ' + Number(scale.value.toPrecision(6)) + ' ' + scale.unit + '.' + saveUnits(scale, set.units);
     },
-    units: function (o) { return 'Scale and units saved in this document.' + saveUnits(U.checkScale(o.scale), U.checkUnits(o.units)); },
+    units: function (o) { return 'Saved in this document.' + saveUnits(U.checkScale(o.scale), U.checkUnits(o.units)); },
     unitsDefault: function (o) { setGlobal({ scale: U.checkScale(o.scale), units: U.checkUnits(o.units) }); return 'New documents will start with this scale and these units.'; },
 
     style: function (o) {
       var st = Y.check(o.style), to = o.to;
-      if (to === 'new') { setGlobal({ style: st, preset: o.preset || null }); return 'Saved. New dimensions will look like this.'; }
+      if (to === 'new') { setGlobal({ style: st, preset: o.preset || null }); return 'Saved. New measurements will look like this.'; }
       var list = targets(to === 'selected' ? 'selected' : 'document');
       if (to === 'all') setGlobal({ style: st, preset: o.preset || null });
       var r = update(doc(), list, function (d) { d.style = clone(st); });
-      return 'Style applied to ' + plural(r.count, 'dimension') + '.' + note(r);
+      return 'Style applied to ' + plural(r.count, 'measurement') + '.' + note(r);
     },
     presetSave: function (o) {
       var n = name(o.name), p = userPresets(), had = !!p[n]; p[n] = Y.check(o.style); S.setSettingForKey('presets', p); setGlobal({ preset: n, style: p[n] });
-      return (had ? 'Updated' : 'Saved') + ' the preset “' + n + '”.';
+      return (had ? 'Updated' : 'Saved') + ' the look “' + n + '”.';
     },
     presetRename: function (o) {
-      var p = userPresets(), n = name(o.name); if (!p[o.from]) fail('Built-in presets can’t be renamed. Save a copy under a new name instead.');
-      if (n !== o.from && p[n]) fail('There is already a preset called “' + n + '”.');
+      var p = userPresets(), n = name(o.name); if (!p[o.from]) fail('The built-in looks can’t be renamed. Save a copy under a new name instead.');
+      if (n !== o.from && p[n]) fail('There is already a look called “' + n + '”.');
       var v = p[o.from]; delete p[o.from]; p[n] = v; S.setSettingForKey('presets', p); if (global().preset === o.from) setGlobal({ preset: n });
       return 'Renamed to “' + n + '”.';
     },
     presetDelete: function (o) {
-      var p = userPresets(); if (!p[o.name]) fail('Built-in presets can’t be deleted.');
+      var p = userPresets(); if (!p[o.name]) fail('The built-in looks can’t be deleted.');
       delete p[o.name]; S.setSettingForKey('presets', p); if (global().preset === o.name) setGlobal({ preset: null });
-      return 'Deleted the preset “' + o.name + '”. Dimensions that use it keep their look.';
+      return 'Deleted the look “' + o.name + '”. Measurements that use it keep their look.';
     },
     presetApply: function (o) {
-      var st = Y.BUILTIN[o.name] || userPresets()[o.name]; if (!st) fail('That preset no longer exists.');
+      var st = Y.BUILTIN[o.name] || userPresets()[o.name]; if (!st) fail('That look no longer exists.');
       return A.style({ style: st, to: o.to, preset: o.name });
     },
 
-    update: function (o) { var r = update(doc(), targets(o.scope)); return 'Updated ' + plural(r.count, 'dimension') + '.' + note(r); },
+    update: function (o) { var r = update(doc(), targets(o.scope)); return 'Updated ' + plural(r.count, 'measurement') + '.' + note(r); },
     select: function () {
       var d = doc(), list = targets('page'), sel = list.filter(function (g) { return !g.hidden; });
-      if (!sel.length) fail('All dimensions on this page are hidden. Show them first.');
-      env.select(d, sel); return 'Selected ' + plural(sel.length, 'dimension') + ' on this page.' + (sel.length < list.length ? ' Hidden ones were left out.' : '');
+      if (!sel.length) fail('All measurements on this page are hidden. Show them first.');
+      env.select(d, sel); return 'Selected ' + plural(sel.length, 'measurement') + ' on this page.' + (sel.length < list.length ? ' Hidden ones were left out.' : '');
     },
     show: function (o) { return flag(o.scope, 'hidden', false, 'Showing'); }, hide: function (o) { return flag(o.scope, 'hidden', true, 'Hid'); },
     lock: function (o) { return flag(o.scope, 'locked', true, 'Locked'); }, unlock: function (o) { return flag(o.scope, 'locked', false, 'Unlocked'); },
-    remove: function (o) { var t = targets(o.scope); t.forEach(function (g) { g.remove(); }); return 'Removed ' + plural(t.length, 'dimension') + '. Undo brings them back.'; },
-    resetPosition: function (o) { var r = update(doc(), targets(o.scope), function (d, g) { d.manual = null; d.last = null; }); return 'Put ' + plural(r.count, 'dimension') + ' back in the automatic position.' + note(r); },
-    side: function (o) { var r = update(doc(), targets('selected'), function (d) { d.side = o.side === 'auto' ? null : U.oneOf(o.side, ['top', 'bottom', 'left', 'right'], 'Side'); d.manual = null; d.last = null; }); return 'Moved ' + plural(r.count, 'dimension') + '.' + note(r); },
+    remove: function (o) { var t = targets(o.scope); t.forEach(function (g) { g.remove(); }); return 'Removed ' + plural(t.length, 'measurement') + '. Undo brings them back.'; },
+    resetPosition: function (o) { var r = update(doc(), targets(o.scope), function (d, g) { d.manual = null; d.last = null; }); return 'Put ' + plural(r.count, 'measurement') + ' back in the automatic position.' + note(r); },
+    side: function (o) { var r = update(doc(), targets('selected'), function (d) { d.side = o.side === 'auto' ? null : U.oneOf(o.side, ['top', 'bottom', 'left', 'right'], 'Side'); d.manual = null; d.last = null; }); return 'Moved ' + plural(r.count, 'measurement') + '.' + note(r); },
     label: function (o) {
-      var t = o.id ? targets('document').filter(function (g) { return g.id === o.id; }) : targets('selected'); if (t.length !== 1) fail('Select exactly one dimension to change its label.');
+      var t = o.id ? targets('document').filter(function (g) { return g.id === o.id; }) : targets('selected'); if (t.length !== 1) fail('Select exactly one measurement to change its text.');
       var text = String(o.text === undefined || o.text === null ? '' : o.text).trim(), key = o.key || defaultKey(data(t[0]));
       update(doc(), t, function (d, g) { adoptEdits(g, d); d.over = d.over || {}; if (text) d.over[key] = text; else delete d.over[key]; if (!text) forget(g, key); });
-      return text ? 'Manual label set. It will not change with the drawing.' : 'The label shows the measured size again.';
+      return text ? 'Your text is in place. It will not change with the drawing.' : 'It shows the real size again.';
     },
-    focus: function (o) { var d = doc(), g = targets('page').filter(function (x) { return x.id === o.id; })[0]; if (!g) fail('That dimension is no longer on this page.'); env.select(d, [g]); d.centerOnLayer(g); return null; },
+    focus: function (o) { var d = doc(), g = targets('page').filter(function (x) { return x.id === o.id; })[0]; if (!g) fail('That measurement is no longer on this page.'); env.select(d, [g]); d.centerOnLayer(g); return null; },
     lineMode: function (o) { // remembers lines that already exist so only new ones are converted
-      if (!o.on) { S.setSessionVariable('lineMode', null); return 'Auto-convert is off.'; }
-      S.setSessionVariable('lineMode', { known: knownLines(doc()), doc: doc().id, beside: !!o.beside }); return 'Press L in Sketch and draw. Each new line turns into a dimension.';
+      if (!o.on) { S.setSessionVariable('lineMode', null); return 'Lines you draw stay lines now.'; }
+      S.setSessionVariable('lineMode', { known: knownLines(doc()), doc: doc().id, beside: !!o.beside }); return 'On. Press L and draw a line. It turns into a measurement.';
     },
     tick: function () { // polled while auto-convert is on
       var m = S.sessionVariable('lineMode'); if (!m || !env.doc() || env.mouseDown()) return null;
@@ -501,20 +501,20 @@ module.exports = function (env) {
       var sel = env.selection(); if (sel.length !== 1 || sel[0].type !== 'ShapePath' || m.known[sel[0].id] || dimOf(sel[0])) return null;
       var l = sel[0], i = R.info(l); if (!i.line || G.dist(i.line[0], i.line[1]) < 1 || /^path\b/i.test(l.name)) return null;
       m.known[l.id] = 1; S.setSessionVariable('lineMode', m); // undo must not trigger it again
-      toDimension(new Run(doc()), l, m); return 'Line turned into a dimension.';
+      toDimension(new Run(doc()), l, m); return 'Line turned into a measurement.';
     }
   };
   function knownLines(d) { var k = {}; d.pages.forEach(function walk(l) { (l.layers || []).forEach(function (c) { if (c.type === 'ShapePath') k[c.id] = 1; else if (c.layers) walk(c); }); }); return k; }
   function forget(g, key) { g.layers.forEach(function (l) { if (l.type === 'Text' && S.layerSettingForKey(l, 'label') === key) S.setLayerSettingForKey(l, 'label', undefined); }); }
   function defaultKey(d) { return d.texts && d.texts.total !== undefined ? 'total' : d.kind === 'chain' ? 's0' : 'main'; }
-  function flag(scope, prop, v, word) { var t = targets(scope); t.forEach(function (g) { g[prop] = v; }); return word + ' ' + plural(t.length, 'dimension') + '.'; }
+  function flag(scope, prop, v, word) { var t = targets(scope); t.forEach(function (g) { g[prop] = v; }); return word + ' ' + plural(t.length, 'measurement') + '.'; }
   function saveUnits(scale, units) {
     var d = doc(), list; S.setDocumentSettingForKey(d, 'settings', { scale: scale, units: units });
     list = allDims(d); if (!list.length) return '';
-    var r = update(d, list); return ' Updated ' + plural(r.count, 'label') + '.' + note(r);
+    var r = update(d, list); return ' Updated ' + plural(r.count, 'measurement') + '.' + note(r);
   }
   function userPresets() { var p = S.settingForKey('presets') || {}, r = {}; Object.keys(p).forEach(function (k) { try { r[k] = Y.check(p[k]); } catch (e) { /* skip damaged */ } }); return r; }
-  function name(n) { n = String(n || '').trim().slice(0, 60); if (!n) fail('Give the preset a name.'); if (Object.keys(Y.BUILTIN).some(function (b) { return b.toLowerCase() === n.toLowerCase(); })) fail('“' + n + '” is a built-in preset. Choose another name.'); return n; }
+  function name(n) { n = String(n || '').trim().slice(0, 60); if (!n) fail('Give your look a name.'); if (Object.keys(Y.BUILTIN).some(function (b) { return b.toLowerCase() === n.toLowerCase(); })) fail('“' + n + '” is a built-in look. Choose another name.'); return n; }
 
   function describe(dc, g) {
     var d = data(g), keys = Object.keys(d.texts || {}), out = { id: g.id, kind: d.kind, name: g.name, texts: d.texts, over: d.over || {}, flags: status(dc, g, d), side: d.side || 'auto', key: defaultKey(d), keys: keys };
@@ -1125,11 +1125,11 @@ function check(i) {
   return {
     text: { font: font, weight: Math.round(n(s.text.weight, 0, 12, 'Font weight')), size: n(s.text.size, 1, 1000, 'Text size'), color: color(s.text.color, 'Text color'),
       bgOn: !!s.text.bgOn, bgColor: color(s.text.bgColor, 'Background color'), prefix: String(s.text.prefix || '').slice(0, 60), suffix: String(s.text.suffix || '').slice(0, 60), position: one(s.text.position, ['above', 'center', 'below'], 'Text position') },
-    line: { color: color(s.line.color, 'Line color'), opacity: n(s.line.opacity, 0, 100, 'Opacity'), thickness: n(s.line.thickness, 0.05, 100, 'Thickness'), dashed: !!s.line.dashed, dash: n(s.line.dash, 0.1, 500, 'Dash length') },
-    ends: { type: one(s.ends.type, ['arrow', 'slash', 'dot', 'none'], 'Line ends'), size: n(s.ends.size, 0.5, 500, 'End size') },
-    ticks: { on: !!s.ticks.on, length: n(s.ticks.length, 0.5, 1000, 'Tick length') },
-    ext: { on: !!s.ext.on, gap: n(s.ext.gap, 0, 1000, 'Extension line gap'), over: n(s.ext.over, 0, 1000, 'Extension line overshoot'), length: n(s.ext.length, 0, 100000, 'Extension line length') },
-    place: { side: one(s.place.side, ['auto', 'top', 'bottom', 'left', 'right'], 'Side'), distance: n(s.place.distance, 0, 100000, 'Distance'), spacing: n(s.place.spacing, 0, 1000, 'Spacing'), rotated: one(s.place.rotated, ['true', 'box'], 'Rotated layers') }
+    line: { color: color(s.line.color, 'Line color'), opacity: n(s.line.opacity, 0, 100, 'Strength'), thickness: n(s.line.thickness, 0.05, 100, 'Thickness'), dashed: !!s.line.dashed, dash: n(s.line.dash, 0.1, 500, 'Dash length') },
+    ends: { type: one(s.ends.type, ['arrow', 'slash', 'dot', 'none'], 'Symbol'), size: n(s.ends.size, 0.5, 500, 'Symbol size') },
+    ticks: { on: !!s.ticks.on, length: n(s.ticks.length, 0.5, 1000, 'Bar length') },
+    ext: { on: !!s.ext.on, gap: n(s.ext.gap, 0, 1000, 'Space next to the wall'), over: n(s.ext.over, 0, 1000, 'Stick out past the line'), length: n(s.ext.length, 0, 100000, 'Guide line length') },
+    place: { side: one(s.place.side, ['auto', 'top', 'bottom', 'left', 'right'], 'Side'), distance: n(s.place.distance, 0, 100000, 'Distance'), spacing: n(s.place.spacing, 0, 1000, 'Space between measurements'), rotated: one(s.place.rotated, ['true', 'box'], 'Rotated layers') }
   };
 }
 module.exports = { make: make, BUILTIN: BUILTIN, check: check };

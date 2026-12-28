@@ -93,11 +93,13 @@ int main(int argc, const char **argv) { @autoreleasepool {
     printf("RESULT %s\n", [[r description] UTF8String]);
     // HD_STEPS: a file with web page scripts, one per line, run in the plugin window after the plugin script has ended
     const char *steps = getenv("HD_STEPS"); if (steps) {
-      id panel = [NSThread mainThread].threadDictionary[@"com.homedimensions.sketch.window"]; WKWebView *web = nil;
+      id panel = [NSThread mainThread].threadDictionary[@"com.homedimensions.sketch.window2"]; WKWebView *web = nil;
       for (id v in [[panel contentView] subviews]) if ([v isKindOfClass:[WKWebView class]]) web = v;
+      if (!web) { printf("STEP no window found\n"); return 4; }
       [HDTest spin:1.5];
       for (NSString *l in [[NSString stringWithContentsOfFile:@(steps) encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"]) if (l.length) { printf("STEP %s\n", [[HDTest eval:l in:web] UTF8String]); [HDTest spin:0.5]; }
-      [panel close]; [HDTest spin:0.2]; printf("CLOSED %d\n", [NSThread mainThread].threadDictionary[@"com.homedimensions.sketch.window"] == nil);
+      const char *snap = getenv("HD_SNAP"); if (snap) printf("SNAP %d\n", [HDTest snap:web to:@(snap)]);
+      [panel close]; [HDTest spin:0.2]; printf("CLOSED %d\n", [NSThread mainThread].threadDictionary[@"com.homedimensions.sketch.window2"] == nil);
     }
   } @catch (NSException *e) { printf("EXC %s\n", e.description.UTF8String); return 3; }
 } return 0; }

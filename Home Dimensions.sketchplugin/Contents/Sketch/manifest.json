@@ -1,8 +1,8 @@
 {
   "name": "Home Dimensions",
   "identifier": "com.homedimensions.sketch",
-  "version": "1.0.0",
-  "description": "Architectural dimensions for floor plans: lengths, gaps, chains and room areas.",
+  "version": "1.1.0",
+  "description": "Measurements for floor plans: walls, furniture, spaces between them and room areas.",
   "author": "Home Dimensions",
   "compatibleVersion": "2025.1",
   "bundleVersion": 1,
@@ -46,21 +46,21 @@
     },
     {
       "identifier": "convert",
-      "name": "Turn Lines into Dimensions",
+      "name": "Turn Lines into Measurements",
       "script": "plugin.js",
       "handler": "onCommand",
       "shortcut": "ctrl shift l"
     },
     {
       "identifier": "gap",
-      "name": "Gap Between 2 Layers",
+      "name": "Space Between 2 Objects",
       "script": "plugin.js",
       "handler": "onCommand",
       "shortcut": "ctrl shift g"
     },
     {
       "identifier": "chain",
-      "name": "Chain Along a Wall",
+      "name": "Wall, Piece by Piece",
       "script": "plugin.js",
       "handler": "onCommand",
       "shortcut": "ctrl shift c"
@@ -74,13 +74,13 @@
     },
     {
       "identifier": "calibrate",
-      "name": "Calibrate Scale from Line…",
+      "name": "Set Real Size from a Line…",
       "script": "plugin.js",
       "handler": "onCommand"
     },
     {
       "identifier": "label",
-      "name": "Set Manual Label…",
+      "name": "Write Your Own Text…",
       "script": "plugin.js",
       "handler": "onCommand"
     },
@@ -129,7 +129,7 @@
     },
     {
       "identifier": "reset-selected",
-      "name": "Reset Position of Selected",
+      "name": "Put Selected Back in Place",
       "script": "plugin.js",
       "handler": "onCommand"
     },

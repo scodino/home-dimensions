@@ -4,17 +4,17 @@ const root = path.join(__dirname, '..'), out = path.join(root, 'Home Dimensions.
 const C = (identifier, name, shortcut) => Object.assign({ identifier, name, script: 'plugin.js', handler: 'onCommand' }, shortcut ? { shortcut: 'ctrl shift ' + shortcut } : {});
 const commands = [
   C('window', 'Open Home Dimensions', 'd'),
-  C('width', 'Width', 'w'), C('height', 'Height', 'h'), C('both', 'Width and Height', 'b'), C('length', 'Length of Line'), C('convert', 'Turn Lines into Dimensions', 'l'),
-  C('gap', 'Gap Between 2 Layers', 'g'), C('chain', 'Chain Along a Wall', 'c'), C('area', 'Room Area', 'a'),
-  C('calibrate', 'Calibrate Scale from Line…'), C('label', 'Set Manual Label…'),
+  C('width', 'Width', 'w'), C('height', 'Height', 'h'), C('both', 'Width and Height', 'b'), C('length', 'Length of Line'), C('convert', 'Turn Lines into Measurements', 'l'),
+  C('gap', 'Space Between 2 Objects', 'g'), C('chain', 'Wall, Piece by Piece', 'c'), C('area', 'Room Area', 'a'),
+  C('calibrate', 'Set Real Size from a Line…'), C('label', 'Write Your Own Text…'),
   C('update-selected', 'Update Selected'), C('update-all', 'Update All', 'u'), C('select-all', 'Select All on This Page'),
   C('show-all', 'Show All'), C('hide-all', 'Hide All'), C('lock-all', 'Lock All'), C('unlock-all', 'Unlock All'),
-  C('reset-selected', 'Reset Position of Selected'), C('remove-selected', 'Remove Selected'), C('remove-all', 'Remove All'),
+  C('reset-selected', 'Put Selected Back in Place'), C('remove-selected', 'Remove Selected'), C('remove-all', 'Remove All'),
   { identifier: 'self-test', name: 'Run Self-Test', script: 'plugin.js', handler: 'onSelfTest' },
   { identifier: 'selection-changed', name: 'Selection Changed', script: 'plugin.js', handlers: { actions: { 'SelectionChanged.finish': 'onSelection' } } }
 ];
 const manifest = {
-  name: 'Home Dimensions', identifier: 'com.homedimensions.sketch', version: '1.0.0', description: 'Architectural dimensions for floor plans: lengths, gaps, chains and room areas.', author: 'Home Dimensions',
+  name: 'Home Dimensions', identifier: 'com.homedimensions.sketch', version: '1.1.0', description: 'Measurements for floor plans: walls, furniture, spaces between them and room areas.', author: 'Home Dimensions',
   compatibleVersion: '2025.1', bundleVersion: 1, disableCocoaScriptPreprocessor: true, scope: 'application', icon: 'icon.png', commands,
   menu: { title: 'Home Dimensions', items: ['window', '-', 'width', 'height', 'both', 'length', 'convert', 'gap', 'chain', 'area', '-', 'calibrate', 'label', '-', 'update-selected', 'update-all', 'select-all',
     { title: 'Show, Hide and Lock', items: ['show-all', 'hide-all', '-', 'lock-all', 'unlock-all'] }, 'reset-selected', '-', 'remove-selected', 'remove-all', '-', 'self-test'] }

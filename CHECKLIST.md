@@ -6,6 +6,8 @@ Checked on 2026-12-26 with Sketch 2026.4.2.
 - **Done, check in Sketch** means built, but the last proof needs the real app.
 - **Fallback** means replaced by the option you named.
 
+On 2026-12-28 the window was redesigned in plain words. A dimension is now called a measurement, a preset is a look, a tick is a short bar, and extension lines are guide lines.
+
 ## Scale and units
 
 | Requirement | Status |
