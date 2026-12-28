@@ -828,7 +828,8 @@ window.HD = __main; })();</script>
     if (busy) return Promise.resolve(); busy = true;
     return call('act', name, JSON.stringify(payload || {}), tab === 'manage').then(function (r) {
       busy = false; if (!r || r.idle) return r;
-      if (r.result.ok && name === 'style' && !payload.quick) dirty.style = false;
+      // a style applied only to the selection is not the saved one, so the form must hold on to it
+      if (r.result.ok && (name === 'presetSave' || name === 'style' && !payload.quick && payload.to !== 'selected')) dirty.style = false;
       if (r.result.ok && (name === 'units' || name === 'calibrate')) dirty.units = false;
       if (r.result.message) tell(r.result.message, r.result.ok);
       apply(r.state); return r;
@@ -857,7 +858,7 @@ window.HD = __main; })();</script>
     if (err) tell(err, false); else tell('', true);
     show(document.body); draw();
     // side, distance and rotation on the Measure tab take effect straight away
-    if (isStyle && !err && e.closest('#measure') && st) { var base = JSON.parse(JSON.stringify(st.style)); base.place = Object.assign({}, style.place); dirty.style = was; act('style', { style: base, to: 'new', preset: st.preset, quick: true }); }
+    if (isStyle && !err && e.closest('#measure') && st) { var base = JSON.parse(JSON.stringify(st.style)); base.place[r.k] = style.place[r.k]; dirty.style = was; act('style', { style: base, to: 'new', preset: st.preset, quick: true }); }
     return old;
   }
   function check(isStyle) { try { if (isStyle) Y.check(style); else { U.checkScale(scale); U.checkUnits(units); } return null; } catch (x) { return x.message; } }
@@ -942,7 +943,7 @@ window.HD = __main; })();</script>
   $('preset').addEventListener('change', function () { presetButtons(); load(); });
   function load() { var p = st && st.presets[$('preset').value]; if (!p) return; style = JSON.parse(JSON.stringify(p)); dirty.style = true; show(document.body); draw(); tell('“' + $('preset').value + '” is loaded. Press Apply style to use it.', true); }
   on('pApply', load);
-  on('pSave', function () { if (valid(true)) { dirty.style = false; act('presetSave', { name: $('pName').value, style: style }); } });
+  on('pSave', function () { if (valid(true)) act('presetSave', { name: $('pName').value, style: style }); });
   on('pRename', function () { act('presetRename', { from: $('preset').value, name: $('pName').value }); });
   on('pDelete', function () { act('presetDelete', { name: $('preset').value }); });
   function setLabel(t) { if (one.id) { if (document.activeElement) document.activeElement.blur(); act('label', { id: one.id, key: $('labKey').value || one.x.key, text: t }); } }
