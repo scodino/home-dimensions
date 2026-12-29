@@ -30,6 +30,26 @@ function linearSides(pts, u, side) {
 }
 function boxAxis(axis) { return axis === 'v' ? P(0, 1) : P(1, 0); }
 
+// Walls around a box that sits inside a shape. Follows the outline, so an L-shaped room gives its nearest wall.
+function wallsAround(o, i) {
+  var r = { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity };
+  (o.polys || [G.boxPoints(o.box)]).forEach(function (g) {
+    var open = o.closed === false;
+    g.forEach(function (p, k) {
+      if (open && k === g.length - 1) return;
+      var q = g[(k + 1) % g.length];
+      [['x', 'y', 'x0', 'x1', i.y0, i.y1], ['y', 'x', 'y0', 'y1', i.x0, i.x1]].forEach(function (a) {
+        var lo = Math.max(Math.min(p[a[1]], q[a[1]]), a[4]), hi = Math.min(Math.max(p[a[1]], q[a[1]]), a[5]); if (hi - lo <= MIN) return; // not beside the box
+        [lo, hi].forEach(function (t) {
+          var v = p[a[0]] + (q[a[0]] - p[a[0]]) * (t - p[a[1]]) / (q[a[1]] - p[a[1]]);
+          if (v <= i[a[2]] + MIN) r[a[2]] = Math.max(r[a[2]], v); else if (v >= i[a[3]] - MIN) r[a[3]] = Math.min(r[a[3]], v);
+        });
+      });
+    });
+  });
+  Object.keys(r).forEach(function (k) { if (!isFinite(r[k])) r[k] = o.box[k]; });
+  return r;
+}
 // One entry per real gap between two boxes. inner = one layer sits inside the other.
 function gaps(A, B) {
   var r = [], a = A.box, b = B.box;
@@ -41,7 +61,7 @@ function gaps(A, B) {
   var h = ax(a.x0, a.x1, b.x0, b.x1, a.y0, a.y1, b.y0, b.y1, 'h'), v = ax(a.y0, a.y1, b.y0, b.y1, a.x0, a.x1, b.x0, b.x1, 'v');
   if (h) r.push(h); if (v) r.push(v);
   if (r.length) return r;
-  var out = G.boxContains(a, b, MIN) ? [a, b] : G.boxContains(b, a, MIN) ? [b, a] : null;
+  var out = G.boxContains(a, b, MIN) ? [wallsAround(A, b), b] : G.boxContains(b, a, MIN) ? [wallsAround(B, a), a] : null;
   if (!out) return r;
   var o = out[0], i = out[1], l = i.x0 - o.x0, q = o.x1 - i.x1, t = i.y0 - o.y0, w = o.y1 - i.y1;
   if (Math.max(l, q) > MIN) r.push((l > MIN && (l <= q || q <= MIN)) ? { axis: 'h', from: o.x0, to: i.x0, band: [i.y0, i.y1], inner: true } : { axis: 'h', from: i.x1, to: o.x1, band: [i.y0, i.y1], inner: true });

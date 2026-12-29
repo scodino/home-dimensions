@@ -4,5 +4,5 @@ document.querySelector("[data-act=measure]").click(), "clicked"
 document.querySelector("[data-tab=style]").click(), "tab"
 document.getElementById("pNew").click(), document.getElementById("pName").value = "Test “é” <b>", document.getElementById("pSave").click(), "save preset"
 "msg: " + document.getElementById("msg").textContent + " | chosen " + (document.querySelector("#looks [aria-pressed=true]") || {}).title
-document.getElementById("pDelete").click(), "delete preset"
+document.getElementById("pDelete").click(), document.getElementById("pDelete").click(), "delete preset"
 "msg: " + document.getElementById("msg").textContent

@@ -30,7 +30,7 @@ function info(layer) {
   if (subs) subs = G.mapPath(subs, m);
   var closed = subs ? subs.every(function (s) { return s.closed; }) : true;
   if (layer.type === 'ShapePath' && !layer.closed) closed = false;
-  var polys = subs ? G.flatten(subs, 16) : [corners(layer, m)], pts = [].concat.apply([], polys);
+  var polys = subs ? G.flatten(subs, 16) : [corners(layer, m)], pts = [].concat.apply([], subs ? G.flatten(subs, 64) : polys); // finer, so round shapes keep their exact size
   var straight = subs && subs.length === 1 && !closed && subs[0].segs.length === 1 && subs[0].segs[0].length === 2;
   var o = G.apply(own, P(0, 0));
   return { id: layer.id, name: layer.name, type: layer.type, layer: layer, subs: subs, polys: polys, pts: pts, closed: closed, box: G.bounds(pts),

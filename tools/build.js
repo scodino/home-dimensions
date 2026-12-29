@@ -14,7 +14,8 @@ const commands = [
   { identifier: 'selection-changed', name: 'Selection Changed', script: 'plugin.js', handlers: { actions: { 'SelectionChanged.finish': 'onSelection' } } }
 ];
 const manifest = {
-  name: 'Home Dimensions', identifier: 'com.homedimensions.sketch', version: '1.1.0', description: 'Measurements for floor plans: walls, furniture, spaces between them and room areas.', author: 'Home Dimensions',
+  name: 'Home Dimensions', identifier: 'com.homedimensions.sketch', version: '1.0.0', description: 'Measurements for floor plans: walls, furniture, spaces between them and room areas.', author: 'Eduardo Scodino',
+  homepage: 'https://github.com/scodino/home-dimensions', appcast: 'https://github.com/scodino/home-dimensions/releases/latest/download/appcast.json',
   compatibleVersion: '2025.1', bundleVersion: 1, disableCocoaScriptPreprocessor: true, scope: 'application', icon: 'icon.png', commands,
   menu: { title: 'Home Dimensions', items: ['window', '-', 'width', 'height', 'both', 'length', 'convert', 'gap', 'chain', 'area', '-', 'calibrate', 'label', '-', 'update-selected', 'update-all', 'select-all',
     { title: 'Show, Hide and Lock', items: ['show-all', 'hide-all', '-', 'lock-all', 'unlock-all'] }, 'reset-selected', '-', 'remove-selected', 'remove-all', '-', 'self-test'] }

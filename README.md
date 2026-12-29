@@ -46,9 +46,9 @@ It is made for people planning a home, not for architects. The window uses plain
 
 ## Install
 
-1. On this page, press the green **Code** button, then **Download ZIP**.
-2. Open the ZIP file.
-3. Double-click **Home Dimensions.sketchplugin**. Sketch installs it.
+1. [Download Home Dimensions](https://github.com/scodino/home-dimensions/releases/latest/download/home-dimensions.sketchplugin.zip).
+2. Open the ZIP file. You get **Home Dimensions.sketchplugin**.
+3. Double-click that file. Sketch installs it.
 4. In Sketch, choose **Plugins > Home Dimensions > Open Home Dimensions**, or press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd>.
 
 If the menu is missing, quit Sketch and open it again.
@@ -62,7 +62,7 @@ If the menu is missing, quit Sketch and open it again.
 
 ## The demo file
 
-Download [Home Dimensions Demo.sketch](demo/Home%20Dimensions%20Demo.sketch) to see how it works or to practice. It has three pages:
+Open [the demo file](demo/Home%20Dimensions%20Demo.sketch) to see how it works or to practice. On its GitHub page, press the download button on the right. It has three pages:
 
 1. **Finished plan**: the apartment at the top of this page.
 2. **Try it yourself**: the same apartment without measurements, with 8 short steps to follow.
@@ -92,7 +92,7 @@ Open this to choose where new measurements appear. Changes here are saved straig
 
 | Setting | What it does |
 | --- | --- |
-| Side | Top, Bottom, Left or Right. **Auto** picks a free side for you. |
+| Side | Top, Bottom, Left or Right. **Auto** picks a free side for you. A width can only go to the top or bottom, and a height to the left or right. If the side does not fit, the plugin picks one. |
 | Distance from the object | The space between the object and the measurement. If something is in the way, the measurement moves further out. |
 | Tilted objects | **Measure along the object** gives its true size. **Measure straight across** gives the space it takes up from left to right or top to bottom. |
 
@@ -120,7 +120,7 @@ Use this for anything that is not an object, like the distance from a door to a 
 2. Press <kbd>L</kbd> in Sketch and draw a line from one point to the other. Hold <kbd>Shift</kbd> to keep it straight.
 3. The line turns into a measurement.
 
-Keep the window open while you do this. Closing it turns the option off.
+Keep the window open while you do this. Closing it turns the option off. Turn it off before you copy or paste lines, or the copies turn into measurements too.
 
 The measurement replaces the line and sits exactly where you drew it. Turn on **Put it next to the line, not on top of it** to move it to the side.
 
@@ -136,7 +136,7 @@ Both need straight lines.
 Select exactly two objects, like a sofa and a table.
 
 - Objects side by side get the space between them. If they are diagonal, you get both directions.
-- If one object is inside the other, like a bed in a room, you get the distance to the nearest wall in each direction. If it touches a wall, you get the space on the other side.
+- If one object is inside the other, like a bed in a room, you get the distance to the nearest wall in each direction. This works in L-shaped rooms too. If it touches a wall, you get the space on the other side.
 - Objects that overlap or touch have no space between them, so the plugin tells you.
 
 ### A wall, piece by piece
@@ -155,7 +155,7 @@ If the middle of the room is taken, the area goes to the nearest free spot.
 
 <img src="docs/window-style.png" width="380" alt="The Style tab">
 
-The close-up at the top shows a measurement about 3 times larger. Point at any setting. The part it changes lights up, and a short text explains it.
+The close-up at the top shows a measurement about 3 times larger. Point at any setting. A short text explains it, and most settings light up the part they change.
 
 **Which look am I seeing?** With a measurement selected, you see the look of that measurement. With nothing selected, you see how new ones will look.
 
@@ -171,9 +171,9 @@ The close-up at the top shows a measurement about 3 times larger. Point at any s
 
 ### Your own looks
 
-Click a look to load it. Change what you like, then press **Save as a new look…**.
+Click a look to load it. Change what you like, then press **Save as a new look…**. New measurements use it from then on.
 
-You can also change, rename or delete your own looks. Click one first and the buttons appear. Deleting a look does not change the measurements that use it. The three built-in looks can't be changed.
+You can also change, rename or delete your own looks. Click one first and the buttons appear. Deleting asks for a second click. It does not change the measurements that use it. The three built-in looks can't be changed.
 
 ### Number
 
@@ -246,7 +246,7 @@ Every size is worked out from one thing: how big 1 point in Sketch is in real li
   2. Type how long the wall really is. You can type `251`, `2.51 m` or `8' 2 3/4"`.
   3. Press **Set for me**.
 
-A number without a unit uses the unit you chose under **Show sizes in**.
+A number without a unit uses the unit you chose under **Show sizes in**. Leave out the sign for thousands: type `2500`, not `2,500`.
 
 ### Start from a scan or a photo
 
@@ -270,14 +270,14 @@ Under **Rounding and room area**:
 
 | Setting | What it does |
 | --- | --- |
-| Round to steps of | Type 5 to round sizes to the nearest 5. Type 0 to turn it off. |
+| Round to steps of | Type 5 to round sizes to the nearest 5. Type 0 to turn it off. Feet and inches use **Parts of an inch** instead. |
 | Rounding | Normal, always up, or always down. |
 | Decimal sign | `2.51` or `2,51` |
 | Keep zeros at the end | `2.50` instead of `2.5` |
 | Room area in | Square meters, feet, centimeters or inches. Automatic follows your unit. |
 | Area digits after the point | How exact the room area is. |
 
-**Apply to this document** saves the settings in this document and updates all its measurements. **Use for new documents** makes them your starting point from now on.
+**Apply to this document** saves the settings in this document and updates all its measurements. **Use for new documents** makes them your starting point from now on. Documents that already have measurements don't change.
 
 ## Edit tab
 
@@ -291,7 +291,7 @@ Measurements don't change by themselves. After you move or resize something, pre
 
 - **Use my text** replaces the size with your own words. It then stays the same when the plan changes, so the window marks it in red.
 - **Real size** brings the number back.
-- **Move it to** puts the selected measurements on another side.
+- **Move it to** puts the selected measurements on another side. It tells you if a side is not possible.
 
 You can also double-click a number in your drawing and type. The plugin treats that as your own text.
 
@@ -315,7 +315,7 @@ First choose **Selected**, **This page** or **All pages**. Then press a button.
 - **Hide** and **Show again** are handy when you want a clean picture of the plan.
 - **Lock** stops you from moving a measurement by accident.
 - **Update sizes** updates only the ones you chose.
-- **Put back in place** undoes your own moving and finds an automatic spot again.
+- **Put back in place** undoes your own moving and **Move it to**, and finds an automatic spot again.
 - **Remove** deletes them. Undo brings them back.
 
 ## Menu and shortcuts
@@ -351,7 +351,9 @@ Everything is under **Plugins > Home Dimensions**. All shortcuts use <kbd>Ctrl</
 - **Change the look in the window, not by hand.** Colors or fonts you change directly on the layers are lost at the next update.
 - **They only avoid each other when placed automatically.** Lines you draw and measurements you drag stay where you put them, even on top of something.
 - **Keep an object and its measurement on the same page.** If you move the object to another page, the link is lost.
-- **Where things are saved.** The real size and units are saved in the document. Your looks are saved on your Mac, so they are there in every document.
+- **Your own layers are safe.** If you add something inside a measurement's group, an update leaves it alone.
+- **Your own text follows its piece.** In a wall measured piece by piece, your text moves along when you put the doors and walls in another order.
+- **Where things are saved.** The real size and units are saved in the document with the first measurement. Your looks are saved on your Mac, so they are there in every document.
 
 ## Problems and answers
 
@@ -377,7 +379,7 @@ The result appears at the bottom of Sketch. The details are saved in `~/Library/
 
 ## Update or remove the plugin
 
-**Update:** download it again and double-click the new file. Then quit Sketch and open it again. To use the improvements on old measurements, press **Update all measurements**.
+**Update:** Sketch tells you when there is a new version. You can also download it again and double-click the new file. Then quit Sketch and open it again. To use the improvements on old measurements, press **Update all measurements**.
 
 **Remove:** use Sketch's plugin settings. Your measurements stay in your documents as normal layers.
 
@@ -401,11 +403,12 @@ node tools/build.js              # builds Home Dimensions.sketchplugin
 node --test test/core*.test.js   # units, geometry, styles and layout
 node tools/engine-test.js        # the plugin on Sketch's document engine, without opening Sketch
 node tools/window-test.js        # opens the real window
+node tools/release.js            # makes the files for a release
 PW=<folder> node test/ui.e2e.js  # clicks through every tab
 PW=<folder> node tools/demo.js   # makes the demo file and the pictures in this manual
 ```
 
-The engine and window tests also need Apple's command line tools. For the last two, `PW` is a folder with `playwright-core` in its `node_modules`. A Chromium headless shell from Playwright must be installed.
+All tests except the first also need Apple's command line tools, and so does the last command. For the last two, `PW` is a folder with `playwright-core` in its `node_modules`. A Chromium headless shell from Playwright must be installed.
 
 | Folder | What is in it |
 | --- | --- |

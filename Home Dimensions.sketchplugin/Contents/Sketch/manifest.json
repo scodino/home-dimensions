@@ -1,9 +1,11 @@
 {
   "name": "Home Dimensions",
   "identifier": "com.homedimensions.sketch",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "description": "Measurements for floor plans: walls, furniture, spaces between them and room areas.",
-  "author": "Home Dimensions",
+  "author": "Eduardo Scodino",
+  "homepage": "https://github.com/scodino/home-dimensions",
+  "appcast": "https://github.com/scodino/home-dimensions/releases/latest/download/appcast.json",
   "compatibleVersion": "2025.1",
   "bundleVersion": 1,
   "disableCocoaScriptPreprocessor": true,

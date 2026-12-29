@@ -4,7 +4,7 @@ t('formats', () => {
   a.equal(U.formatLength(251, S, u()), '251 cm'); a.equal(U.formatLength(250.55, S, u({ separator: ',' })), '250,6 cm');
   a.equal(U.formatLength(251, S, u({ unit: 'm', decimals: 2 })), '2.51 m'); a.equal(U.formatLength(250, S, u({ unit: 'm', decimals: 2, keepZeros: true })), '2.50 m');
   a.equal(U.formatLength(251, S, u({ unit: 'ftin', fraction: 4 })), '8\' 2 3/4"'); a.equal(U.formatLength(251, S, u({ dual: true })), '251 cm / 8\' 2 7/8"');
-  a.equal(U.formatLength(251, S, u({ showUnit: false })), '251'); a.equal(U.formatLength(253, S, u({ roundTo: 5 })), '255 cm'); a.equal(U.formatLength(253, S, u({ roundTo: 5, roundMode: 'down' })), '250 cm');
+  a.equal(U.formatLength(251, S, u({ showUnit: false })), '251'); a.equal(U.formatLength(253, S, u({ roundTo: 5 })), '255 cm'); a.equal(U.formatLength(253, S, u({ roundTo: 5, roundMode: 'down' })), '250 cm'); a.equal(U.formatLength(2.4, S, u({ roundTo: 0.5, decimals: 0 })), '2.5 cm');
   a.equal(U.formatLength(251.2, S, u({ decimals: 0, roundMode: 'up' })), '252 cm'); a.equal(U.formatLength(251, S, u({ decimals: 0, roundMode: 'up' })), '251 cm');
   a.equal(U.formatLength(11.99, { value: 1, unit: 'in' }, u({ unit: 'ftin' })), '1\' 0"'); a.equal(U.formatLength(95.999, { value: 1, unit: 'in' }, u({ unit: 'ftin' })), '8\' 0"');
   a.equal(U.formatLength(9.5, { value: 1, unit: 'in' }, u({ unit: 'ftin' })), '9 1/2"'); a.equal(U.formatLength(0.5, { value: 1, unit: 'in' }, u({ unit: 'ftin' })), '1/2"'); a.equal(U.formatLength(1.005, { value: 1, unit: 'm' }, u({ unit: 'm', decimals: 2 })), '1.01 m');

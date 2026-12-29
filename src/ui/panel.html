@@ -5,7 +5,7 @@
 <title>Home Dimensions</title>
 <style>
 :root { color-scheme: light dark; --bg: #f5f5f6; --card: #fff; --ink: #1d1d1f; --soft: #5f5f66; --line: #d8d8dc; --accent: #b4481e; --accent-ink: #fff; --tint: #f8ebe4; --bad: #b3261e; --good: #22663a; }
-@media (prefers-color-scheme: dark) { :root { --bg: #29292b; --card: #363638; --ink: #f2f2f4; --soft: #b0b0b6; --line: #4d4d52; --accent: #e8804d; --accent-ink: #1b1008; --tint: #4a342a; --bad: #ff9a90; --good: #8bd6a3; } }
+@media (prefers-color-scheme: dark) { :root { --bg: #29292b; --card: #363638; --ink: #f2f2f4; --soft: #b0b0b6; --line: #4d4d52; --accent: #ef8d5c; --accent-ink: #1b1008; --tint: #4a342a; --bad: #ff9a90; --good: #8bd6a3; } }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { font: 13px/1.4 -apple-system, "SF Pro Text", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; -webkit-user-select: none; cursor: default; }
@@ -105,6 +105,7 @@ li .tag { font-size: 11px; border: 1px solid currentColor; border-radius: 4px; p
 li .tag.warn { color: var(--bad); font-weight: 600; }
 @media (max-width: 420px) { .set { grid-template-columns: 100px 1fr; gap: 8px; } .seg button { font-size: 12px; padding: 5px 1px; } .set .val { width: 48px; } main { padding-left: 12px; padding-right: 12px; } .bar { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; } }
 @media (max-height: 700px) { #preview { height: 150px; } }
+@media (max-height: 580px) { #preview { height: 92px; } #hint { min-height: 32px; } }
 #manual { border-left: 3px solid var(--bad); padding: 2px 0 2px 9px; color: var(--bad); }
 </style>
 </head>
@@ -214,7 +215,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
   </div></details>
 
   <div class="bar">
-    <div class="row" style="margin-bottom:8px"><span style="flex:none">Use it for</span><div class="seg grow" id="to"><button data-v="selected">Selected</button><button data-v="all">All</button><button data-v="new">Only new ones</button></div></div>
+    <div class="row" style="margin-bottom:8px"><span style="flex:none">Use it for</span><div class="seg grow" id="to" role="group" aria-label="Use it for"><button data-v="selected">Selected</button><button data-v="all">All</button><button data-v="new">Only new ones</button></div></div>
     <div class="row"><button id="sRevert">Cancel changes</button><button id="sApply" class="main grow">Apply</button></div>
   </div>
 </section>
@@ -240,7 +241,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
     </div>
   </div>
   <details id="moreUnits"><summary>Rounding and room area</summary><div class="stack">
-    <label class="set" data-tip="Type 5 to round every size to the nearest 5. Type 0 to turn this off."><span>Round to steps of</span><input type="text" data-u="units.roundTo"></label>
+    <label class="set" data-if="decimals" data-tip="Type 5 to round every size to the nearest 5. Type 0 to turn this off."><span>Round to steps of</span><input type="text" data-u="units.roundTo"></label>
     <label class="set" data-tip="Normal: 2.4 becomes 2 and 2.6 becomes 3. The others always go one way."><span>Rounding</span><select data-u="units.roundMode"><option value="nearest">Normal</option><option value="up">Always up</option><option value="down">Always down</option></select></label>
     <label class="set"><span>Decimal sign</span><select data-u="units.separator"><option value=".">Point (2.51)</option><option value=",">Comma (2,51)</option></select></label>
     <label class="check"><input type="checkbox" data-u="units.keepZeros"> <span>Keep zeros at the end, like 2.50</span></label>
@@ -263,7 +264,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
       <div class="row"><input class="grow" type="text" id="labText" placeholder="Your own text" aria-label="Your own text"><button id="labSet">Use my text</button><button id="labClear">Real size</button></div>
       <div id="manual" hidden></div>
     </div>
-    <div class="set"><span>Move it to</span><div class="seg" id="side"><button data-v="auto">Auto</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+    <div class="set"><span>Move it to</span><div class="seg" id="side" role="group" aria-label="Move it to"><button data-v="auto">Auto</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
   </div>
 
   <h2 id="listTitle">On this page</h2>
@@ -271,7 +272,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
   <button class="link" data-act="select">Select all on this page</button>
 
   <h2>Hide, lock or remove measurements</h2>
-  <div class="row" style="margin:7px 0 9px"><span style="flex:none">Do it to</span><div class="seg grow" id="scope"><button data-v="selected" aria-pressed="true">Selected</button><button data-v="page" aria-pressed="false">This page</button><button data-v="document" aria-pressed="false">All pages</button></div></div>
+  <div class="row" style="margin:7px 0 9px"><span style="flex:none">Do it to</span><div class="seg grow" id="scope" role="group" aria-label="Do it to"><button data-v="selected" aria-pressed="true">Selected</button><button data-v="page" aria-pressed="false">This page</button><button data-v="document" aria-pressed="false">All pages</button></div></div>
   <div class="grid">
     <button data-scoped="hide">Hide</button><button data-scoped="show">Show again</button>
     <button data-scoped="lock">Lock</button><button data-scoped="unlock">Unlock</button>
@@ -288,7 +289,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
   var $ = function (id) { return document.getElementById(id); }, all = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var st = null, style = Y.make(), scale = Object.assign({}, U.DEFAULT_SCALE), units = Object.assign({}, U.DEFAULT_UNITS), tab = 'measure', dirty = { style: false, units: false }, busy = null, last = Promise.resolve(), timer = null;
+  var st = null, style = Y.make(), scale = Object.assign({}, U.DEFAULT_SCALE), units = Object.assign({}, U.DEFAULT_UNITS), tab = 'measure', dirty = { style: false, units: false }, busy = null, docId = null, last = Promise.resolve(), timer = null;
 
   // ---- pictures ----
   function two(x1, y1, x2, y2) { // a line with an arrow at both ends
@@ -305,6 +306,8 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
     eArrow: '<path d="M2 7H31"/><path d="M33 7l-8-4v8z" fill="currentColor"/>', eSlash: '<path d="M2 7H31M25 13L33 1"/>', eDot: '<path d="M2 7H28"/><circle cx="29" cy="7" r="3" fill="currentColor"/>', eNone: '<path d="M2 7H32"/>'
   };
   all('[data-i]').forEach(function (b) { var e = /^e[A-Z]/.test(b.dataset.i); b.insertAdjacentHTML('afterbegin', '<svg class="pic" aria-hidden="true" viewBox="0 0 ' + (e ? '34 14' : '60 42') + '">' + PIC[b.dataset.i] + '</svg>'); });
+
+  all('[data-g]').forEach(function (g) { g.setAttribute('role', 'group'); g.setAttribute('aria-label', g.parentNode.querySelector('span').textContent); });
 
   // ---- building the repeated controls ----
   all('[data-num]').forEach(function (d) {
@@ -332,7 +335,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
       apply(r.state); return r;
     }, function (e) { busy = null; tell('Sketch did not answer. Close this window and open it again. ' + (e && e.message || ''), false); });
   }
-  function refresh() { return call('state', tab === 'manage').then(apply, function () {}); }
+  function refresh() { return call('state', tab === 'manage').then(apply, function () { if (!st) { $('sel').textContent = 'Not connected'; tell('Sketch did not answer. Close this window and open it again.', false); } }); }
 
   // ---- forms ----
   // the Style tab shows the selected measurement, or else the look that new ones get
@@ -374,15 +377,16 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
     $('sRevert').disabled = !dirty.style;
   }
   function set(path, v, e) {
-    var was = dirty.style, isStyle = !/^(scale|units)\./.test(path), r = ref(path);
+    var was = dirty.style, isStyle = !/^(scale|units)\./.test(path), r = ref(path), before = r.o[r.k];
     r.o[r.k] = v; dirty[isStyle ? 'style' : 'units'] = true;
     var err = check(isStyle);
     if (err) tell(err, false); else tell('', true);
     show(); if (err && e && e.type === 'text') e.classList.add('wrong'); looks(); draw();
+    if (err && isStyle && e && e.closest('#measure')) { r.o[r.k] = before; dirty.style = was; } // a typo here is only shown, never kept
     // side, distance and tilt on the Measure tab take effect straight away
     if (isStyle && !err && e && e.closest('#measure') && st) { var base = clone(st.style); base.place[r.k] = style.place[r.k]; dirty.style = was; act('style', { style: base, to: 'new', preset: st.preset, quick: true }); }
   }
-  function check(isStyle) { try { if (isStyle) Y.check(style); else { U.checkScale(scale); U.checkUnits(units); } return null; } catch (x) { return x.message; } }
+  function check(isStyle, unitsOnly) { try { if (isStyle) Y.check(style); else { if (!unitsOnly) U.checkScale(scale); U.checkUnits(units); } return null; } catch (x) { return x.message; } }
   function valueOf(e) { return e.type === 'checkbox' ? e.checked : e.type === 'range' || e.hasAttribute('data-n') ? Number(e.value) : e.value; }
   function late(e) { return (e.type === 'text' || e.type === 'range') && !!e.closest('#measure'); } // these save themselves, so wait for the final value
   document.addEventListener('input', function (ev) {
@@ -453,7 +457,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
   all('details[data-one]').forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) all('details[data-one]').forEach(function (o) { if (o !== d) o.open = false; }); }); });
 
   // ---- looks (saved styles) ----
-  var chosen = null, naming = null;
+  var chosen = null, naming = null, renaming = null, sure = null;
   function same(a, b) { try { return JSON.stringify(Y.check(a)) === JSON.stringify(Y.check(b)); } catch (e) { return false; } }
   function sample(p) {
     var s = Y.check(p); s.place.distance = 11; s.text.prefix = s.text.suffix = '';
@@ -491,9 +495,10 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
     var hit = chosen && same(style, st.presets[chosen]) ? chosen : list.filter(function (p) { return same(style, st.presets[p]); })[0]; if (hit) chosen = hit;
     all('button', box).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.look === hit); });
     var own = chosen && st.builtin.indexOf(chosen) < 0;
+    if (sure !== chosen) sure = null; $('pDelete').textContent = sure ? 'Click again to delete' : 'Delete';
     $('pRename').hidden = $('pDelete').hidden = !own; $('pUpdate').hidden = !own || !!hit; $('pUpdate').textContent = own ? 'Save changes to “' + chosen + '”' : '';
   }
-  function name(mode) { naming = mode; $('nameRow').hidden = !mode; $('lookTools').hidden = !!mode; if (mode) { $('pName').value = mode === 'rename' ? chosen : ''; $('pSave').textContent = mode === 'rename' ? 'Rename' : 'Save'; $('pName').focus(); } }
+  function name(mode) { naming = mode; renaming = chosen; $('nameRow').hidden = !mode; $('lookTools').hidden = !!mode; if (mode) { $('pName').value = mode === 'rename' ? chosen : ''; $('pSave').textContent = mode === 'rename' ? 'Rename' : 'Save'; $('pName').focus(); } }
 
   // ---- state from Sketch ----
   var FLAGS = { manual: ['Your own text', 1], missing: ['Object was deleted', 1], copy: ['Copy, not linked', 1], stale: ['Can’t measure now', 1], moved: ['Moved by hand', 0], hidden: ['Hidden', 0], locked: ['Locked', 0] };
@@ -501,7 +506,9 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
   function n(c, w) { return c + ' ' + w + (c === 1 ? '' : 's'); }
   function apply(s) {
     if (!s) return; st = s;
-    if (!dirty.style) style = clone(base(s));
+    if (s.doc && s.docId !== docId) { docId = s.docId; dirty.units = false; } // changes not applied belong to the other document
+    var now = s.selection ? s.selection.dimCount + ' ' + s.selection.dims.map(function (d) { return d.id; }).join() : ''; if (now !== picked) { picked = now; wanted = null; } // “All” is not carried over to the next selection
+    if (!dirty.style) { style = clone(base(s)); if (chosen && !(s.presets[chosen] && same(style, s.presets[chosen]))) chosen = null; }
     if (s.doc && !dirty.units) { scale = s.scale; units = s.units; }
     var x = s.selection, t, on = s.doc && (x.layers || x.dimCount);
     if (!s.doc) t = 'Open a document to start.';
@@ -518,9 +525,9 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
     key.hidden = !on || x.keys.length < 2; key.textContent = '';
     if (!on) { $('labText').value = ''; one.id = null; return; }
     x.keys.forEach(function (k) { key.add(new Option((k === 'total' ? 'Total' : 'Piece ' + (Number(k.slice(1)) + 1)) + ': ' + x.texts[k], k)); });
-    key.value = one.id === x.id && x.keys.indexOf(had) >= 0 ? had : x.key; one.id = x.id; one.x = x; label();
+    var other = one.id !== x.id; key.value = !other && x.keys.indexOf(had) >= 0 ? had : x.key; one.id = x.id; one.x = x; label(other);
   }
-  function label() { var x = one.x, k = $('labKey').value || x.key, m = x.over[k]; if (document.activeElement !== $('labText')) $('labText').value = m === undefined ? '' : m; $('labText').placeholder = 'Now: ' + (x.texts[k] || ''); var f = x.flags.indexOf('manual') >= 0; $('manual').hidden = !f; $('manual').textContent = f ? 'This is your own text. It will not follow the drawing.' : ''; $('labClear').disabled = !f; }
+  function label(fresh) { var x = one.x, k = $('labKey').value || x.key, m = x.over[k]; if (fresh || document.activeElement !== $('labText')) $('labText').value = m === undefined ? '' : m; $('labText').placeholder = 'Now: ' + (x.texts[k] || ''); var f = x.flags.indexOf('manual') >= 0; $('manual').hidden = !f; $('manual').textContent = f ? 'This is your own text. It will not follow the drawing.' : ''; $('labClear').disabled = !f; }
   function list(s) {
     var u = $('list'); u.textContent = ''; $('listTitle').textContent = 'On this page: ' + n(s.dimTotal, 'measurement');
     if (!s.dims.length) { u.innerHTML = '<li><div class="empty">Nothing here yet. Add one in the Measure tab.</div></li>'; return; }
@@ -535,7 +542,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
   window.hdState = function (s) { apply(s); if (tab === 'manage') { clearTimeout(timer); timer = setTimeout(refresh, 150); } };
 
   // ---- who gets the style: the selection if there is one, unless told otherwise ----
-  var wanted = null;
+  var wanted = null, picked = '';
   function count() { return st && st.selection ? st.selection.dimCount : 0; }
   function to() { return wanted && (wanted !== 'selected' || count()) ? wanted : count() ? 'selected' : 'new'; }
   function target() {
@@ -546,7 +553,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
 
   // ---- buttons ----
   function on(id, fn) { $(id).addEventListener('click', fn); }
-  function valid(isStyle) { var e = check(isStyle); if (e) tell(e, false); return !e; }
+  function valid(isStyle, unitsOnly) { var e = check(isStyle, unitsOnly); if (e) tell(e, false); return !e; }
   all('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab = b.dataset.tab; all('[data-tab]').forEach(function (c) { c.setAttribute('aria-selected', c === b); }); all('main > section').forEach(function (s) { s.hidden = s.id !== tab; }); document.querySelector('main').scrollTop = 0; tell('', true); stage(); refresh(); }); });
   all('[data-act]').forEach(function (b) { b.addEventListener('click', function () { act(b.dataset.act, b.dataset.p ? JSON.parse(b.dataset.p) : {}); }); });
   all('[data-scoped]').forEach(function (b) { b.addEventListener('click', function () { act(b.dataset.scoped, { scope: all('#scope [aria-pressed=true]')[0].dataset.v }); }); });
@@ -558,15 +565,18 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
   on('chain', function () { act('chain', { axis: $('chainAxis').value }); });
   on('sApply', function () { if (valid(true)) act('style', { style: style, to: to(), preset: chosen && same(style, st.presets[chosen]) ? chosen : null }); });
   on('sRevert', function () { dirty.style = false; chosen = st && st.preset; tell('', true); if (document.activeElement) document.activeElement.blur(); refresh(); });
-  on('uApply', function () { if (valid(false)) act('units', { scale: scale, units: units }); });
+  on('uApply', function () { if (valid(false)) act('units', { scale: scale, units: units, doc: docId }); });
   on('uDefault', function () { if (valid(false)) act('unitsDefault', { scale: scale, units: units }); });
-  function calibrate() { act('calibrate', { text: $('calText').value }); }
+  function calibrate() { if (valid(false, true)) act('calibrate', { text: $('calText').value, unit: scale.unit, units: units, doc: docId }); }
   on('cal', calibrate);
   on('pNew', function () { name('new'); }); on('pRename', function () { name('rename'); }); on('pCancel', function () { name(null); });
   on('pUpdate', function () { if (valid(true)) act('presetSave', { name: chosen, style: style }); });
-  on('pDelete', function () { act('presetDelete', { name: chosen }); });
+  on('pDelete', function () {
+    if (sure === chosen) return act('presetDelete', { name: chosen });
+    sure = chosen; looks(); setTimeout(function () { sure = null; looks(); }, 4000);
+  });
   on('pSave', function () {
-    var to = $('pName').value.trim(), was = chosen, mode = naming; if (mode === 'new' && !valid(true)) return;
+    var to = $('pName').value.trim(), was = renaming, mode = naming; if (mode === 'new' && !valid(true)) return;
     act(mode === 'rename' ? 'presetRename' : 'presetSave', mode === 'rename' ? { from: was, name: to } : { name: to, style: style, isNew: true }).then(function (r) { if (r && r.result.ok) { chosen = to; name(null); looks(); } });
   });
   on('qCopy', function () { act('lookCopy'); });
@@ -576,7 +586,7 @@ li .tag.warn { color: var(--bad); font-weight: 600; }
   function setLabel(t) { if (one.id) { if (document.activeElement) document.activeElement.blur(); act('label', { id: one.id, key: $('labKey').value || one.x.key, text: t }); } }
   on('labSet', function () { var t = $('labText').value.trim(); if (!t) return tell('Type your text first.', false); setLabel(t); });
   on('labClear', function () { $('labText').value = ''; setLabel(''); });
-  $('labKey').addEventListener('change', label);
+  $('labKey').addEventListener('change', function () { label(true); });
   [['labText', 'labSet'], ['calText', 'cal'], ['pName', 'pSave'], ['qName', 'qOk']].forEach(function (k) { $(k[0]).addEventListener('keydown', function (e) { if (e.key === 'Enter') $(k[1]).click(); }); });
   $('lineMode').addEventListener('change', function () { act('lineMode', { on: this.checked, beside: $('beside').checked }); });
   $('beside').addEventListener('change', function () { if ($('lineMode').checked) act('lineMode', { on: true, beside: this.checked }); });

@@ -16,15 +16,17 @@ function say(m) { var d = env.doc(); if (m) { if (d) UI.message(m, d); else UI.a
 function panel() { return NSThread.mainThread().threadDictionary()[WINDOW]; }
 function push() { // refresh the open window from a menu command or event
   if (!panel()) return;
-  var js = 'window.hdState && window.hdState(' + JSON.stringify(H.state(false)).replace(/[\u2028\u2029]/g, ' ') + ')';
-  try { require('sketch-module-web-view/remote').sendToWebview(WINDOW, js); } catch (e) { env.log(e); }
+  try {
+    var js = 'window.hdState && window.hdState(' + JSON.stringify(H.state(false)).replace(/[\u2028\u2029]/g, ' ') + ')';
+    require('sketch-module-web-view/remote').sendToWebview(WINDOW, js);
+  } catch (e) { env.log(e); }
 }
 function fonts() { var a = NSFontManager.sharedFontManager().availableFontFamilies(), r = []; for (var i = 0; i < a.count(); i++) r.push(String(a.objectAtIndex(i))); return r.filter(function (f) { return f[0] !== '.'; }); }
 
 function openWindow(context) {
   var p = panel(); if (p) { p.makeKeyAndOrderFront(null); push(); return; }
   var BrowserWindow = require('sketch-module-web-view');
-  var win = new BrowserWindow({ identifier: WINDOW, title: 'Home Dimensions', width: 440, height: 800, minWidth: 380, minHeight: 480, show: false, alwaysOnTop: true,
+  var win = new BrowserWindow({ identifier: WINDOW, title: 'Home Dimensions', width: 440, height: 800, minWidth: 380, minHeight: 540, show: false, alwaysOnTop: true,
     acceptsFirstMouse: true, minimizable: false, maximizable: false, fullscreenable: false, remembersWindowFrame: true, webPreferences: { devTools: false } });
   var web = win.webContents;
   win.once('ready-to-show', function () { win.show(); });

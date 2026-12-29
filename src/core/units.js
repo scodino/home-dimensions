@@ -19,7 +19,7 @@ function roundBy(v, mode) {
 
 function formatNumber(v, decimals, u) {
   var step = Number(u.roundTo) || 0;
-  if (step > 0) v = roundBy(v / step, u.roundMode) * step;
+  if (step > 0) { v = roundBy(v / step, u.roundMode) * step; decimals = Math.max(decimals, Math.min(6, (String(step).split('.')[1] || '').length)); } // steps of 0.5 need their digit
   var p = Math.pow(10, decimals);
   v = roundBy(v * p, step > 0 ? 'nearest' : u.roundMode) / p;
   var s = v.toFixed(decimals);
