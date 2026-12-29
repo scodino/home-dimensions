@@ -1,7 +1,7 @@
 // Checks the plugin inside the real app, in a new scratch document. Nothing of yours is touched.
 var G = require('../core/geometry');
 module.exports = function (env, makeDims, UI, win, timer) {
-  var fiber = typeof coscript !== 'undefined' ? coscript.createFiber() : null; // keeps the script alive between the undo checks
+  var fiber = typeof coscript !== 'undefined' ? coscript.createFiber() : null; // keeps the script alive while the window opens
   var sketch = env.sketch, S = env.Settings, res = [], doc = new sketch.Document(), page = doc.selectedPage || doc.pages[0], picked = [];
   var dir = String(NSHomeDirectory()) + '/Library/Caches/home-dimensions-selftest';
   var keep = { defaults: S.settingForKey('defaults'), presets: S.settingForKey('presets') };
@@ -34,18 +34,9 @@ module.exports = function (env, makeDims, UI, win, timer) {
   finally { restore(); }
   function restore() { S.setSettingForKey('defaults', keep.defaults); S.setSettingForKey('presets', keep.presets); }
 
-  // Undo can only be checked after each action has really ended, so these run one after another
-  var um, before, steps = [], fresh;
-  function snap() { return JSON.stringify([page.layers.length, H.dimsOn(page).length, labels(), H.state().scale]); }
-  function undoStep(name, go) {
-    steps.push(function () { before = snap(); try { go(); } catch (e) { res.push({ name: name, ok: false, detail: String(e) }); before = null; } });
-    steps.push(function () { if (before !== null) { if (snap() === before) { res.push({ name: name, ok: false, detail: 'the action changed nothing' }); before = null; } else um.undo(); } });
-    steps.push(function () { if (before !== null) t(name, function () { return snap() === before || ['expected', before, 'got', snap()]; }); });
-  }
-  steps.push(function () { um = doc.sketchObject.undoManager(); fresh = rect(page, 1200, 0, 300, 200, { name: 'Undo test' }); });
-  undoStep('one undo removes width and height together', function () { act('measure', { what: 'both' }, [fresh]); });
-  undoStep('one undo restores units and all labels', function () { var u = H.state().units; act('units', { scale: { value: 2, unit: 'cm' }, units: u }); });
-  undoStep('one undo brings back removed dimensions', function () { act('remove', { scope: 'document' }); });
+  // The window needs a moment to open, so these run one after another.
+  // Undo is not checked here: plugins can only reach it through private parts of Sketch.
+  var steps = [];
   steps.push(function () { win.open(); }, function () {}, function () {});
   steps.push(function () { t('window opens and talks to the plugin', function () { return win.heard() > 0 || 'no message from the window'; }); });
   (function next() { var f = steps.shift(); if (!f) return report(); try { f(); } catch (e) { res.push({ name: 'step', ok: false, detail: String(e) }); } timer(next, 500); })();

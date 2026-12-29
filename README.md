@@ -373,7 +373,7 @@ Everything is under **Plugins > Home Dimensions**. All shortcuts use <kbd>Ctrl</
 
 ### Check that it works on your Mac
 
-Choose **Plugins > Home Dimensions > Run Self-Test**. It opens a new test document and takes about 10 seconds. Your own documents are not touched. Close the test document without saving.
+Choose **Plugins > Home Dimensions > Run Self-Test**. It opens a new test document and takes a few seconds. Your own documents are not touched. Close the test document without saving.
 
 The result appears at the bottom of Sketch. The details are saved in `~/Library/Caches/home-dimensions-selftest/results.json`. Please include them if you report a problem.
 
