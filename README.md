@@ -25,6 +25,7 @@ It is made for people planning a home, not for architects. The window uses plain
 - [Update or remove the plugin](#update-or-remove-the-plugin)
 - [Words used here](#words-used-here)
 - [For developers](#for-developers)
+- [License](#license)
 - [Credits](#credits)
 
 ## What it does
@@ -419,6 +420,10 @@ The engine and window tests also need Apple's command line tools. For the last t
 The preview in the window and the layers in Sketch use the same layout code. The plugin has no clickable canvas tool, because that would need private parts of Sketch that can crash or damage documents. It uses Sketch's own Line tool instead.
 
 The window pictures were made in a test browser. The plan pictures come from Sketch's own exporter.
+
+## License
+
+Home Dimensions uses the [MIT license](LICENSE). You can use, change and share it, as long as you keep the license text with it.
 
 ## Credits
 
