@@ -350,7 +350,7 @@ module.exports = function (env) {
     return { count: list.length - failed, failed: failed, problems: run.problems, clipped: run.clipped };
   }
   function note(r) {
-    return (r.problems ? ' ' + plural(r.problems, 'measurement') + ' kept the last size because the source is gone or no longer fits (see Manage).' : '') +
+    return (r.problems ? ' ' + plural(r.problems, 'measurement') + ' kept the last size because the source is gone or no longer fits. The Edit tab shows which.' : '') +
       (r.failed ? ' ' + plural(r.failed, 'measurement') + ' could not be updated.' : '') + clipNote(r);
   }
   function clipNote(r) { return r.clipped ? ' Part of it falls outside the frame and is cut off. Make the frame bigger or choose another side.' : ''; }
